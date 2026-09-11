@@ -4,13 +4,15 @@ import { useStore } from './data/StoreProvider'
 import { FieldsView } from './views/FieldsView'
 import { HomeView } from './views/HomeView'
 import { ScheduleView } from './views/ScheduleView'
+import { ToolsView } from './views/ToolsView'
 
-type Tab = 'hem' | 'schema' | 'akrar'
+export type Tab = 'hem' | 'schema' | 'akrar' | 'verktyg'
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'hem', label: 'Hem' },
   { id: 'schema', label: 'Hönsschema' },
   { id: 'akrar', label: 'Potatisåkrar' },
+  { id: 'verktyg', label: 'Verktyg' },
 ]
 
 export function App() {
@@ -75,9 +77,10 @@ export function App() {
           <p className="tomt">Hämtar…</p>
         ) : (
           <>
-            {tab === 'hem' && <HomeView onShowSchedule={() => setTab('schema')} />}
+            {tab === 'hem' && <HomeView onNavigate={setTab} />}
             {tab === 'schema' && <ScheduleView />}
             {tab === 'akrar' && <FieldsView />}
+            {tab === 'verktyg' && <ToolsView />}
           </>
         )}
       </main>

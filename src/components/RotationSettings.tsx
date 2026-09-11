@@ -48,10 +48,10 @@ export function RotationSettings() {
         {ordered.length > 0 ? (
           <>
             Familjen <strong>{ordered[0].name}</strong> har startveckan. Vill du att någon annan
-            ska börja, flytta dem först i listan under Familjer.
+            ska börja, flytta dem först i listan under Ansvariga i Verktyg.
           </>
         ) : (
-          'Lägg till familjer först.'
+          'Lägg till ansvariga under Verktyg först.'
         )}
       </p>
 

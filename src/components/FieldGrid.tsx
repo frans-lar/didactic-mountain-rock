@@ -12,6 +12,11 @@ interface Props {
   onFillRow: (row: number) => void
   /** Tar plats i den lagrade matrisen, inte på skärmen. */
   onSetCell: (row: number, col: number) => void
+  /**
+   * Läsläge för översikten: rutnätet ritas ut men går inte att ändra, och
+   * radhandtagen utgår eftersom det inte finns något att fylla.
+   */
+  readOnly?: boolean
 }
 
 /**
@@ -23,7 +28,14 @@ interface Props {
  * Odlingsraderna följer med, så efter ett kvarts varv löper de uppifrån och
  * ner och handtagen flyttar upp ovanför kolumnerna.
  */
-export function FieldGrid({ field, varieties, selected, onFillRow, onSetCell }: Props) {
+export function FieldGrid({
+  field,
+  varieties,
+  selected,
+  onFillRow,
+  onSetCell,
+  readOnly = false,
+}: Props) {
   const byId = new Map(varieties.map((v) => [v.id, v]))
   const { rows: displayRows, cols: displayCols } = displaySize(field)
   const placement = handlePlacement(field)
@@ -67,15 +79,37 @@ export function FieldGrid({ field, varieties, selected, onFillRow, onSetCell }: 
     const id = field.cells[row]?.[col] ?? null
     const variety = id ? byId.get(id) : undefined
     const plats = `Rad ${row + 1}, ruta ${col + 1}`
+    const innehall = `${plats}: ${variety ? variety.name : 'tom'}`
+    const klass = variety ? 'ruta' : 'ruta ruta--tom'
+    const farg = variety ? { backgroundColor: variety.color } : undefined
+
+    if (readOnly) {
+      // role="img" med aria-label gör rutan uppläsbar. Utan det blir kartan
+      // en vägg av lösryckta bokstäver för den som använder skärmläsare —
+      // de klickbara rutorna läses upp, och läsläget ska inte vara sämre.
+      return (
+        <span
+          key={j}
+          className={`${klass} ruta--last`}
+          style={farg}
+          title={innehall}
+          role="img"
+          aria-label={innehall}
+        >
+          {variety ? initialOf(variety.name) : ''}
+        </span>
+      )
+    }
+
     return (
       <button
         key={j}
         type="button"
-        className={variety ? 'ruta' : 'ruta ruta--tom'}
-        style={variety ? { backgroundColor: variety.color } : undefined}
+        className={klass}
+        style={farg}
         onClick={() => onSetCell(row, col)}
-        title={`${plats}: ${variety ? variety.name : 'tom'}`}
-        aria-label={`${plats}: ${variety ? variety.name : 'tom'}. Sätt till ${label}.`}
+        title={innehall}
+        aria-label={`${innehall}. Sätt till ${label}.`}
       >
         {variety ? initialOf(variety.name) : ''}
       </button>
@@ -87,11 +121,13 @@ export function FieldGrid({ field, varieties, selected, onFillRow, onSetCell }: 
       <div
         className="rutnat"
         style={{
-          gridTemplateColumns: `auto repeat(${displayCols}, ${size}px)`,
+          gridTemplateColumns: readOnly
+            ? `repeat(${displayCols}, ${size}px)`
+            : `auto repeat(${displayCols}, ${size}px)`,
           ['--ruta' as string]: `${size}px`,
         }}
       >
-        {placement === 'top' && (
+        {!readOnly && placement === 'top' && (
           // Hörnrutan förklarar vad siffrorna ovanför kolumnerna betyder.
           <div style={{ display: 'contents' }}>
             <span className="rutnat__horn">Rad</span>
@@ -105,11 +141,12 @@ export function FieldGrid({ field, varieties, selected, onFillRow, onSetCell }: 
 
         {Array.from({ length: displayRows }, (_, i) => (
           <div key={i} style={{ display: 'contents' }}>
-            {placement === 'left' ? (
-              rowHandle(i, `Rad ${plantingRowForTrack(field, i) + 1}`)
-            ) : (
-              <span className="rutnat__tomtHorn" aria-hidden="true" />
-            )}
+            {!readOnly &&
+              (placement === 'left' ? (
+                rowHandle(i, `Rad ${plantingRowForTrack(field, i) + 1}`)
+              ) : (
+                <span className="rutnat__tomtHorn" aria-hidden="true" />
+              ))}
             {Array.from({ length: displayCols }, (_, j) => cell(i, j))}
           </div>
         ))}

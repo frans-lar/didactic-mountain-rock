@@ -6,7 +6,7 @@ import { ColorPicker } from './ColorPicker'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Modal } from './Modal'
 
-/** Lägg till, byt namn på, färgsätt, flytta och ta bort familjer. */
+/** De ansvariga familjerna: lägg till, byt namn, färgsätt, flytta och ta bort. */
 export function FamilyEditor() {
   const { snapshot, addFamily, updateFamily, removeFamily, moveFamily } = useStore()
   const families = inRotationOrder(snapshot.families)
@@ -37,12 +37,12 @@ export function FamilyEditor() {
   return (
     <div className="kort">
       <div className="kort__rubrik">
-        <h2>Familjer</h2>
-        <p className="liten svag">Ordningen nedan är turordningen.</p>
+        <h2>Ansvariga</h2>
+        <p className="liten svag">Ordningen nedan är turordningen för hönsansvaret.</p>
       </div>
 
       {families.length === 0 ? (
-        <p className="tomt">Inga familjer tillagda än.</p>
+        <p className="tomt">Inga ansvariga tillagda än.</p>
       ) : (
         <ul className="familjer">
           {families.map((family, index) => (

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { FamilyEditor } from '../components/FamilyEditor'
 import { Modal } from '../components/Modal'
 import { RotationSettings } from '../components/RotationSettings'
 import { useStore } from '../data/StoreProvider'
@@ -44,7 +43,7 @@ export function ScheduleView() {
 
         {families.length === 0 ? (
           <p className="tomt">
-            Lägg till familjerna längre ner på sidan, så fylls schemat i automatiskt.
+            Lägg till de ansvariga familjerna under Verktyg, så fylls schemat i automatiskt.
           </p>
         ) : (
           <>
@@ -117,7 +116,6 @@ export function ScheduleView() {
       </div>
 
       <RotationSettings />
-      <FamilyEditor />
 
       <Modal
         open={picking !== null}

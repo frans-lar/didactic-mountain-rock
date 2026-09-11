@@ -849,6 +849,32 @@ p {
   box-shadow: 0 0 0 3px rgba(79, 107, 58, 0.45);
 }
 
+/* Rutorna i översiktens läsläge: samma utseende, men inget som inbjuder
+   till att klicka, eftersom de inte går att ändra härifrån. */
+.ruta--last {
+  cursor: default;
+}
+
+.ruta--last:hover {
+  box-shadow: none;
+}
+
+/* Kompakt sortlista på översikten — färg, namn och antal, inget mer. */
+.legend--kompakt {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.legendpost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
 /* Legenden under rutnätet */
 .legend {
   list-style: none;

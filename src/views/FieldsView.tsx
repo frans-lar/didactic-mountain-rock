@@ -1,20 +1,34 @@
 import { useState } from 'react'
 import { FieldCard } from '../components/FieldCard'
+import { FieldSummary } from '../components/FieldSummary'
 import { Modal } from '../components/Modal'
 import { useStore } from '../data/StoreProvider'
 import { MAX_SIZE, MIN_SIZE, clampSize } from '../lib/grid'
 
-/** Åkrarna: ett kort per åker, plus möjligheten att lägga till en ny. */
+/**
+ * Åkrarna i två lägen. Översikten visar bara kartorna, så att det går att se
+ * vad som står var utan att leta. Öppnar man en åker får den en egen sida där
+ * allt som rör just den åkern finns samlat.
+ */
 export function FieldsView() {
   const { snapshot, addField } = useStore()
   const fields = [...snapshot.fields].sort((a, b) => a.position - b.position)
 
-  const [open, setOpen] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  // Slår upp åkern på nytt varje gång: har någon annan tagit bort den medan
+  // den var öppen faller vi tillbaka till översikten av sig själv.
+  const open = openId ? (fields.find((f) => f.id === openId) ?? null) : null
+
+  const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
   const [rows, setRows] = useState('6')
   const [cols, setCols] = useState('10')
-
   const trimmed = name.trim()
+
+  const varietiesFor = (fieldId: string) =>
+    snapshot.varieties
+      .filter((v) => v.fieldId === fieldId)
+      .sort((a, b) => a.name.localeCompare(b.name, 'sv'))
 
   const create = () => {
     if (!trimmed) return
@@ -22,44 +36,59 @@ export function FieldsView() {
     setName('')
     setRows('6')
     setCols('10')
-    setOpen(false)
+    setAdding(false)
+  }
+
+  if (open) {
+    return (
+      <div className="stack">
+        <div>
+          <button type="button" className="knapp" onClick={() => setOpenId(null)}>
+            ← Tillbaka till åkrarna
+          </button>
+        </div>
+        <FieldCard field={open} varieties={varietiesFor(open.id)} />
+      </div>
+    )
   }
 
   return (
     <div className="stack">
-      <div className="kort">
-        <div className="kort__rubrik">
-          <h2>Potatisåkrar</h2>
-          <p className="liten svag">
-            {fields.length} {fields.length === 1 ? 'åker' : 'åkrar'}
-          </p>
-        </div>
-        <p className="svag">
-          Varje åker ritas upp som ett rutnät. Du väljer en potatissort och fyller rader eller
-          enstaka rutor med den, så syns det vad som står var.
-        </p>
-        <div className="rad" style={{ marginTop: '1.25rem' }}>
-          <button type="button" className="knapp knapp--stark" onClick={() => setOpen(true)}>
-            + Lägg till åker
-          </button>
-        </div>
-      </div>
-
       {fields.length === 0 ? (
-        <p className="tomt">Inga åkrar tillagda än.</p>
+        <div className="kort">
+          <h2>Inga åkrar än</h2>
+          <p className="svag" style={{ marginTop: '0.75rem' }}>
+            Lägg till din första åker, så ritas den upp som ett rutnät där du kan visa vilken
+            potatissort som står var.
+          </p>
+          <div className="rad" style={{ marginTop: '1.25rem' }}>
+            <button type="button" className="knapp knapp--stark" onClick={() => setAdding(true)}>
+              + Lägg till åker
+            </button>
+          </div>
+        </div>
       ) : (
-        fields.map((field) => (
-          <FieldCard
-            key={field.id}
-            field={field}
-            varieties={snapshot.varieties
-              .filter((v) => v.fieldId === field.id)
-              .sort((a, b) => a.name.localeCompare(b.name, 'sv'))}
-          />
-        ))
+        <>
+          {fields.map((field) => (
+            <FieldSummary
+              key={field.id}
+              field={field}
+              varieties={varietiesFor(field.id)}
+              onOpen={() => setOpenId(field.id)}
+            />
+          ))}
+          <div className="rad">
+            <button type="button" className="knapp knapp--stark" onClick={() => setAdding(true)}>
+              + Lägg till åker
+            </button>
+            <span className="liten svag">
+              Öppna en åker för att måla i den, ändra storlek, vrida den eller ta bort den.
+            </span>
+          </div>
+        </>
       )}
 
-      <Modal open={open} title="Lägg till åker" onClose={() => setOpen(false)}>
+      <Modal open={adding} title="Lägg till åker" onClose={() => setAdding(false)}>
         <div className="falt">
           <label htmlFor="ny-aker-namn">Namn på åkern</label>
           <input
@@ -96,15 +125,10 @@ export function FieldsView() {
         </div>
         <p className="liten svag">Storleken går att ändra i efterhand.</p>
         <div className="dialog__knappar">
-          <button type="button" className="knapp" onClick={() => setOpen(false)}>
+          <button type="button" className="knapp" onClick={() => setAdding(false)}>
             Avbryt
           </button>
-          <button
-            type="button"
-            className="knapp knapp--stark"
-            disabled={!trimmed}
-            onClick={create}
-          >
+          <button type="button" className="knapp knapp--stark" disabled={!trimmed} onClick={create}>
             Lägg till
           </button>
         </div>

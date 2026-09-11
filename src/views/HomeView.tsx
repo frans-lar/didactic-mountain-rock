@@ -1,13 +1,17 @@
+import type { Tab } from '../App'
 import { useStore } from '../data/StoreProvider'
 import { overrideMap, responsibleFor } from '../lib/rotation'
 import { addWeeksToKey, currentWeek, formatWeekRange } from '../lib/weeks'
 
 interface Props {
-  onShowSchedule: () => void
+  onNavigate: (tab: Tab) => void
 }
 
-/** Startsidan: vem som har hönsansvaret just nu, i stor tydlig text. */
-export function HomeView({ onShowSchedule }: Props) {
+/**
+ * Startsidan svarar på en enda fråga: vem har hönsansvaret just nu? Allt annat
+ * ligger under sina egna flikar, så att svaret syns direkt när sidan öppnas.
+ */
+export function HomeView({ onNavigate }: Props) {
   const { snapshot } = useStore()
   const { families, settings, overrides } = snapshot
 
@@ -24,12 +28,17 @@ export function HomeView({ onShowSchedule }: Props) {
         <div className="kort">
           <h2>Välkommen till Västergården</h2>
           <p style={{ marginTop: '0.75rem' }}>
-            Börja med att lägga till familjerna som delar på hönsansvaret. Sedan räknar sidan
-            ut turordningen vecka för vecka, och du kan ändra enstaka veckor när någon byter.
+            Börja med att lägga till familjerna som delar på hönsansvaret. Det gör du under
+            Verktyg. Sedan räknar sidan ut turordningen vecka för vecka, och du kan ändra
+            enstaka veckor när någon byter.
           </p>
           <div className="rad" style={{ marginTop: '1.25rem' }}>
-            <button type="button" className="knapp knapp--stark" onClick={onShowSchedule}>
-              Lägg till familjer
+            <button
+              type="button"
+              className="knapp knapp--stark"
+              onClick={() => onNavigate('verktyg')}
+            >
+              Lägg till ansvariga
             </button>
           </div>
         </div>
@@ -56,34 +65,11 @@ export function HomeView({ onShowSchedule }: Props) {
             <strong>Nästa vecka (v. {nextWeek.week}):</strong>{' '}
             {next.family ? `Familjen ${next.family.name}` : 'ingen ansvarig'}
           </p>
-          <button type="button" className="knapp" onClick={onShowSchedule}>
+          <button type="button" className="knapp" onClick={() => onNavigate('schema')}>
             Visa hela schemat
           </button>
         </div>
       </section>
-
-      <div className="kort">
-        <h2>Turordning</h2>
-        <p className="svag" style={{ marginTop: '0.5rem' }}>
-          Hönsansvaret går runt mellan {families.length}{' '}
-          {families.length === 1 ? 'familj' : 'familjer'}, en vecka i taget.
-        </p>
-        <div className="forhandsvisning">
-          {[0, 1, 2, 3, 4].map((offset) => {
-            const week = addWeeksToKey(thisWeek, offset)
-            const who = responsibleFor(week, families, settings, map)
-            return (
-              <span
-                key={`${week.year}-${week.week}`}
-                className="forhandsvisning__post"
-                style={{ backgroundColor: who.family?.color ?? '#6d5c4c' }}
-              >
-                v. {week.week}: {who.family?.name ?? 'ingen'}
-              </span>
-            )
-          })}
-        </div>
-      </div>
     </div>
   )
 }

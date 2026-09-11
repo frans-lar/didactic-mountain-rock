@@ -11,19 +11,29 @@ Sidan är byggd för att vara lätt att använda — stor text, stora knappar oc
 alla känner till. Utan att logga in syns varken schemat eller åkrarna — inte ens för den som
 har länken.
 
-**Hem** visar vem som har hönsansvaret den här veckan, i stor text, och vem som tar över nästa
-vecka.
+Sidan har fyra flikar: **Hem**, **Hönsschema**, **Potatisåkrar** och **Verktyg**.
+
+**Hem** svarar på en enda fråga: vem har hönsansvaret den här veckan? Det står i stor text,
+tillsammans med vem som tar över nästa vecka. Inget annat, så svaret syns direkt.
 
 **Hönsschema** listar veckorna framåt. Turordningen räknas ut automatiskt: familjerna får varsin
 vecka i tur och ordning, om och om igen. En enskild vecka kan ändras genom att trycka på
 familjens namn — den veckan märks då som *ändrad* och resten av schemat påverkas inte. Det går
 också att välja *ingen ansvarig*, och att återställa en vecka till turordningen.
 
-Under schemat ställer man in var turordningen börjar, och lägger till, byter namn på, färgsätter,
-flyttar och tar bort familjer. Den som står först i familjelistan har startveckan.
+Under schemat ställer man in var turordningen börjar. Den som står först bland de ansvariga har
+startveckan.
 
-**Potatisåkrar** visar en karta per åker. Varje åker är ett rutnät vars storlek du anger i antal
-rader och rutor per rad. Så här ritar du upp den:
+**Verktyg** innehåller **Ansvariga**: familjerna som delar på hönsansvaret. Här lägger man till
+dem, byter namn, väljer färg, ändrar ordning och tar bort. Ordningen i listan är turordningen.
+
+**Potatisåkrar** är en översikt: bara kartorna över de åkrar du lagt till, så att det går att se
+vad som står var utan att leta. Ingenting går att ändra härifrån — det ska gå att ögna igenom
+sidan utan att något råkar flyttas. Varje åker har en knapp som öppnar **åkerns egen sida**, och
+där sköts allt som rör just den åkern.
+
+På åkerns sida är åkern ett rutnät vars storlek du anger i antal rader och rutor per rad. Så här
+ritar du upp den:
 
 1. Lägg till potatissorterna som står på åkern — namn, planteringsdatum, färg och en anteckning.
 2. Tryck på sorten du vill måla med (eller på **Sudda**).
@@ -41,8 +51,8 @@ kolumnerna. Knappen fyller alltså alltid samma odlingsrad, hur åkern än ligge
 flyttas aldrig — vridningen är bara hur kartan ritas ut.
 
 Varje ruta visar sortens begynnelsebokstav, så färgen är aldrig det enda som skiljer sorterna åt.
-Under kartan räknas antalet rutor per sort ihop. Åkrar går att byta namn på, ändra storlek på och
-ta bort — allt som tar bort något frågar först och säger vad som försvinner.
+Under kartan räknas antalet rutor per sort ihop. Åkern byter du namn på, ändrar storlek på, vrider och tar bort från samma sida — allt som tar
+bort något frågar först och säger vad som försvinner. Nya åkrar lägger du till från översikten.
 
 ## Så sätter du igång
 
@@ -156,8 +166,8 @@ Koden är React och TypeScript, byggd med Vite.
 src/lib/         veckoräkning, turordning, rutnät och färger — här ligger logiken, med tester
 src/auth/        inloggningen: sessionen och dess tillstånd
 src/data/        lagringslagret: ett gränssnitt, en Supabase-adapter och en webbläsaradapter
-src/components/  byggdelar: rutnätet, familjeredigeraren, dialoger
-src/views/       de tre flikarna
+src/components/  byggdelar: rutnätet, ansvarigaredigeraren, dialoger
+src/views/       flikarna, och åkerns egen sida
 supabase/        databasschemat
 ```
 
