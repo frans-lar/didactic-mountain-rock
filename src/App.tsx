@@ -1,0 +1,74 @@
+import { useState } from 'react'
+import { useStore } from './data/StoreProvider'
+import { FieldsView } from './views/FieldsView'
+import { HomeView } from './views/HomeView'
+import { ScheduleView } from './views/ScheduleView'
+
+type Tab = 'hem' | 'schema' | 'akrar'
+
+const tabs: { id: Tab; label: string }[] = [
+  { id: 'hem', label: 'Hem' },
+  { id: 'schema', label: 'Hönsschema' },
+  { id: 'akrar', label: 'Potatisåkrar' },
+]
+
+export function App() {
+  const [tab, setTab] = useState<Tab>('hem')
+  const { status, storeKind, error, dismissError } = useStore()
+
+  return (
+    <div className="skal">
+      <header className="toppbalk">
+        <div className="toppbalk__inre">
+          <h1>Västergården</h1>
+          <p className="toppbalk__underrubrik">Hönsschema och potatisåkrar</p>
+          <nav className="flikar" aria-label="Huvudmeny">
+            {tabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="flik"
+                aria-current={tab === item.id ? 'page' : undefined}
+                onClick={() => setTab(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      {storeKind === 'local' && (
+        <p className="remsa remsa--info">
+          <span>
+            <strong>Lokalt läge.</strong> Ändringar sparas bara i den här webbläsaren och delas
+            inte med de andra familjerna.
+          </span>
+        </p>
+      )}
+
+      {error && (
+        <p className="remsa remsa--fel" role="alert">
+          <span>{error}</span>
+          <button type="button" className="knapp knapp--liten" onClick={dismissError}>
+            Stäng
+          </button>
+        </p>
+      )}
+
+      <main className="innehall">
+        {status === 'loading' ? (
+          <p className="tomt">Hämtar…</p>
+        ) : (
+          <>
+            {tab === 'hem' && <HomeView onShowSchedule={() => setTab('schema')} />}
+            {tab === 'schema' && <ScheduleView />}
+            {tab === 'akrar' && <FieldsView />}
+          </>
+        )}
+      </main>
+
+      <footer className="sidfot">Västergården i Stockholms skärgård</footer>
+    </div>
+  )
+}
