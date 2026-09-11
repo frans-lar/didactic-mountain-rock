@@ -404,6 +404,32 @@ p {
   font-weight: 700;
 }
 
+/* ── Bilden av gården ───────────────────────────────────────────────── */
+
+.gardsbild {
+  margin: 0;
+  border-radius: var(--radie-stor);
+  border: 1px solid var(--kant);
+  box-shadow: var(--skugga);
+  overflow: hidden;
+  /* Samma ton som korten, så att rutan ser avsiktlig ut medan bilden laddas. */
+  background: var(--linne-mork);
+  line-height: 0;
+}
+
+.gardsbild img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  /* Bildens egna proportioner, så höjden är känd innan bilden hämtats och
+     sidan inte hoppar till när den dyker upp. Höjden taklistas ändå: på en
+     bred skärm skulle full 3:2 trycka ner veckans ansvariga under vikningen,
+     och det är den frågan startsidan finns för att svara på. */
+  aspect-ratio: 3 / 2;
+  max-height: 22rem;
+  object-fit: cover;
+}
+
 /* ── Denna vecka ────────────────────────────────────────────────────── */
 
 .nu {

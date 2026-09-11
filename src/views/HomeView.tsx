@@ -1,4 +1,5 @@
 import type { Tab } from '../App'
+import { FarmImage } from '../components/FarmImage'
 import { useStore } from '../data/StoreProvider'
 import { overrideMap, responsibleFor } from '../lib/rotation'
 import { addWeeksToKey, currentWeek, formatWeekRange } from '../lib/weeks'
@@ -25,6 +26,7 @@ export function HomeView({ onNavigate }: Props) {
   if (families.length === 0) {
     return (
       <div className="stack">
+        <FarmImage />
         <div className="kort">
           <h2>Välkommen till Västergården</h2>
           <p style={{ marginTop: '0.75rem' }}>
@@ -48,6 +50,7 @@ export function HomeView({ onNavigate }: Props) {
 
   return (
     <div className="stack">
+      <FarmImage />
       <section className="nu" aria-labelledby="denna-vecka">
         <div className="nu__topp" style={{ backgroundColor: now.family?.color ?? undefined }}>
           <p className="nu__vecka" id="denna-vecka">

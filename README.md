@@ -14,7 +14,20 @@ har länken.
 Sidan har fyra flikar: **Hem**, **Hönsschema**, **Potatisåkrar** och **Verktyg**.
 
 **Hem** svarar på en enda fråga: vem har hönsansvaret den här veckan? Det står i stor text,
-tillsammans med vem som tar över nästa vecka. Inget annat, så svaret syns direkt.
+tillsammans med vem som tar över nästa vecka. Överst ligger en bild av gården.
+
+### Bilden på startsidan
+
+Lägg bildfilen i mappen [`public/`](public) och döp den till **`vastergarden.jpg`** — `png` och
+`webp` fungerar också. Startsidan hittar den av sig själv, ingen kod behöver ändras, och byter du
+ut filen mot en annan med samma namn byts bilden.
+
+Gör bilden rimligt liten först: högst omkring 1600 pixlar bred och gärna under 400 kB. Startsidan
+öppnas ofta på telefon, och en obeskuren bild direkt från kameran tar onödigt lång tid att ladda.
+
+Bilden visas som en banderoll med bestämd höjd, så att veckans ansvariga alltid syns utan att man
+behöver skrolla. Är den bredare än banderollen beskärs den uppifrån och ner, med mitten kvar.
+Saknas filen visas ingen bild alls och sidan ser hel ut ändå.
 
 **Hönsschema** listar veckorna framåt. Turordningen räknas ut automatiskt: familjerna får varsin
 vecka i tur och ordning, om och om igen. En enskild vecka kan ändras genom att trycka på

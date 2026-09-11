@@ -1,0 +1,10 @@
+Lägg bilden av gården här.
+
+Filen ska heta vastergarden.jpg (png och webp fungerar också). Startsidan
+hittar den automatiskt — ingen kod behöver ändras.
+
+Gör bilden rimligt liten innan du lägger in den: högst omkring 1600 pixlar
+bred och gärna under 400 kB. Startsidan öppnas ofta på telefon, och en
+obeskuren bild direkt från kameran tar onödigt lång tid att ladda.
+
+Saknas filen visas ingen bild alls, och sidan ser hel ut ändå.
