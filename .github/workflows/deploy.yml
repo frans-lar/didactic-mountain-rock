@@ -38,6 +38,8 @@ jobs:
           # Saknas de byggs sidan i lokalt läge istället.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # Valfri: sätts den behöver användarna bara skriva lösenordet.
+          VITE_LOGIN_EMAIL: ${{ secrets.VITE_LOGIN_EMAIL }}
         run: npm run build
 
       - uses: actions/configure-pages@v5

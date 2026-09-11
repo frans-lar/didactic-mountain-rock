@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAuth } from './auth/AuthProvider'
 import { useStore } from './data/StoreProvider'
 import { FieldsView } from './views/FieldsView'
 import { HomeView } from './views/HomeView'
@@ -15,13 +16,26 @@ const tabs: { id: Tab; label: string }[] = [
 export function App() {
   const [tab, setTab] = useState<Tab>('hem')
   const { status, storeKind, error, dismissError } = useStore()
+  const { mode, email, signOut } = useAuth()
 
   return (
     <div className="skal">
       <header className="toppbalk">
         <div className="toppbalk__inre">
-          <h1>Västergården</h1>
-          <p className="toppbalk__underrubrik">Hönsschema och potatisåkrar</p>
+          <div className="toppbalk__rad">
+            <div>
+              <h1>Västergården</h1>
+              <p className="toppbalk__underrubrik">Hönsschema och potatisåkrar</p>
+            </div>
+            {mode === 'supabase' && (
+              <div className="toppbalk__konto">
+                {email && <span className="toppbalk__epost">{email}</span>}
+                <button type="button" className="knapp knapp--liten" onClick={() => void signOut()}>
+                  Logga ut
+                </button>
+              </div>
+            )}
+          </div>
           <nav className="flikar" aria-label="Huvudmeny">
             {tabs.map((item) => (
               <button

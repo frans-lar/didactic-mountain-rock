@@ -3,10 +3,10 @@
 -- Klistra in hela den här filen i Supabase SQL Editor och kör den.
 -- Den går att köra om: allt skapas bara om det inte redan finns.
 --
--- OBS om säkerheten: sidan har ingen inloggning, så rollen "anon" (den som
--- sidans publika nyckel ger) får både läsa och skriva. Alla som har länken
--- kan alltså ändra schemat och åkrarna. Det är ett medvetet val för en liten
--- gård där länken bara delas mellan tre familjer.
+-- Om säkerheten: sidan kräver inloggning. Bara rollen "authenticated" får
+-- läsa och skriva, alltså den som loggat in med gårdens konto. Rollen "anon"
+-- (den som sidans publika nyckel ensam ger) kommer inte åt någonting, så
+-- länken i sig avslöjar varken schemat eller åkrarna.
 
 -- Familjerna som delar på hönsansvaret -------------------------------------
 create table if not exists families (
@@ -57,6 +57,8 @@ create table if not exists varieties (
 create index if not exists varieties_field_id_idx on varieties (field_id);
 
 -- Åtkomst ------------------------------------------------------------------
+-- Kör om den här filen om du tidigare satt upp databasen utan inloggning:
+-- policyerna nedan ersätter de gamla och stänger ute rollen "anon".
 alter table families       enable row level security;
 alter table settings       enable row level security;
 alter table week_overrides enable row level security;
@@ -70,15 +72,15 @@ drop policy if exists open_access on fields;
 drop policy if exists open_access on varieties;
 
 create policy open_access on families
-  for all to anon, authenticated using (true) with check (true);
+  for all to authenticated using (true) with check (true);
 create policy open_access on settings
-  for all to anon, authenticated using (true) with check (true);
+  for all to authenticated using (true) with check (true);
 create policy open_access on week_overrides
-  for all to anon, authenticated using (true) with check (true);
+  for all to authenticated using (true) with check (true);
 create policy open_access on fields
-  for all to anon, authenticated using (true) with check (true);
+  for all to authenticated using (true) with check (true);
 create policy open_access on varieties
-  for all to anon, authenticated using (true) with check (true);
+  for all to authenticated using (true) with check (true);
 
 -- Ändringar ska synas direkt hos de andra familjerna -----------------------
 -- Varje tabell läggs till för sig, så att en tabell som redan är med inte

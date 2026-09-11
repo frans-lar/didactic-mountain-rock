@@ -7,6 +7,10 @@ Sidan är byggd för att vara lätt att använda — stor text, stora knappar oc
 
 ## Vad sidan gör
 
+**Inloggning** krävs för att komma in. De tre familjerna delar på ett konto: ett lösenord som
+alla känner till. Utan att logga in syns varken schemat eller åkrarna — inte ens för den som
+har länken.
+
 **Hem** visar vem som har hönsansvaret den här veckan, i stor text, och vem som tar över nästa
 vecka.
 
@@ -49,7 +53,27 @@ se **samma** schema behövs en gemensam databas. Det är gratis och görs en gå
    - **Project URL** (ser ut som `https://abcdefgh.supabase.co`)
    - **anon public**-nyckeln (en lång textsträng)
 
-### 2. Lägg in nycklarna i GitHub
+> Har du satt upp databasen tidigare, innan sidan hade inloggning? Kör `supabase/schema.sql`
+> igen. Den ersätter de gamla rättigheterna och stänger ute alla som inte loggat in.
+
+### 2. Skapa gårdens konto
+
+Gå till **Authentication → Users → Add user** i Supabase och lägg upp ett enda konto som alla
+tre familjer delar:
+
+- **E-post:** en adress ni känner igen, t.ex. `gard@vastergarden.se`. Den behöver inte gå att
+  maila till — den används bara som användarnamn.
+- **Lösenord:** välj något ni orkar dela muntligt. Det är detta som skyddar sidan, så ta hellre
+  tre ord i rad än något kort och krångligt.
+- Kryssa i **Auto Confirm User**, annars väntar kontot på ett bekräftelsemejl som aldrig kommer.
+
+Registrering utifrån bör vara avstängd så att ingen annan kan skapa konto: **Authentication →
+Sign In / Providers → Email**, slå av **Allow new users to sign up**.
+
+Byta lösenord senare gör du på samma ställe: **Authentication → Users**, tre punkterna på raden
+→ **Reset password**.
+
+### 3. Lägg in nycklarna i GitHub
 
 I det här repot: **Settings → Secrets and variables → Actions → New repository secret**.
 Lägg till två stycken:
@@ -58,30 +82,38 @@ Lägg till två stycken:
 | --- | --- |
 | `VITE_SUPABASE_URL` | Project URL från steget ovan |
 | `VITE_SUPABASE_ANON_KEY` | anon public-nyckeln |
+| `VITE_LOGIN_EMAIL` | *(valfri)* e-posten till gårdens konto |
 
-### 3. Slå på publiceringen
+Sätter du `VITE_LOGIN_EMAIL` behöver de som loggar in bara skriva lösenordet — adressen är då
+redan ifylld. Det är ett fält istället för två, vilket är värt en hel del i vardagen. Adressen
+är inte hemlig; det är lösenordet som skyddar sidan.
+
+### 4. Slå på publiceringen
 
 **Settings → Pages → Source: GitHub Actions.**
 
 Därefter byggs och publiceras sidan automatiskt varje gång något ändras på `main`. Den hamnar på
 `https://<ditt-användarnamn>.github.io/didactic-mountain-rock/`.
 
-Så länge nycklarna saknas visar sidan en gul remsa längst upp: *"Lokalt läge — ändringar sparas
-bara i den här webbläsaren."* När nycklarna är på plats försvinner remsan, och alla som öppnar
-länken ser samma data. Ändringar syns direkt hos de andra som har sidan öppen.
+Så länge Supabase-nycklarna saknas visar sidan en gul remsa längst upp: *"Lokalt läge — ändringar
+sparas bara i den här webbläsaren."* När nycklarna är på plats försvinner remsan och sidan möter
+besökaren med inloggningsrutan istället. Alla som loggar in med gårdens lösenord ser då samma
+data, och ändringar syns direkt hos de andra som har sidan öppen.
 
-## Om säkerheten — läs det här
+## Om säkerheten
 
-Sidan har medvetet **ingen inloggning**, eftersom det skulle vara krångligt för tre familjer som
-bara ska titta på ett hönsschema. Baksidan är att **alla som har länken kan ändra allt** på
-sidan. Länken är inte hemlig på något starkt sätt, den är bara osannolik att gissa.
+Sidan kräver inloggning, och skyddet sitter i databasen — inte bara i webbsidan. Rättigheterna
+är satta så att bara den som loggat in får läsa och skriva. Någon som hittar länken, eller som
+gräver fram den publika nyckeln ur sidans kod, kommer inte åt någonting: databasen svarar med
+tomt och nekar varje ändring.
 
-För en gård där länken delas mellan tre familjer är det oftast ett rimligt byte. Vill ni ha ett
-skydd ändå finns två vägar: en delad kod som sidan frågar efter (enkelt, men stoppar bara den
-nyfikne), eller riktig inloggning via Supabase (säkert, men alla måste logga in). Säg till så
-kan det byggas in.
+Det som skyddar er är alltså lösenordet. Två saker följer av det:
 
-Lägg inget känsligt på sidan — den är byggd för hönsscheman och potatis.
+- **Sidan kan inte visa vem som gjort en ändring**, eftersom alla loggar in som samma konto.
+  Vill ni kunna se det behövs ett konto per person — säg till, det är en överkomlig ändring.
+- **Ska någon sluta ha tillgång** byter ni lösenord, och då måste de andra få det nya.
+
+Lägg ändå inget känsligt på sidan — den är byggd för hönsscheman och potatis.
 
 ## Byt namn eller domän
 
@@ -99,12 +131,15 @@ npm run build   # bygg som det byggs vid publicering
 ```
 
 Utan Supabase-nycklar kör `npm run dev` mot webbläsarens egen lagring, så det går att prova allt
-utan databas.
+utan databas. Då finns ingen inloggning heller — det finns inget att logga in mot — och sidan
+säger ifrån med den gula remsan. Vill du prova inloggningen lokalt får du peka `VITE_SUPABASE_URL`
+och `VITE_SUPABASE_ANON_KEY` mot ett riktigt Supabase-projekt.
 
 Koden är React och TypeScript, byggd med Vite.
 
 ```
 src/lib/         veckoräkning, turordning, rutnät och färger — här ligger logiken, med tester
+src/auth/        inloggningen: sessionen och dess tillstånd
 src/data/        lagringslagret: ett gränssnitt, en Supabase-adapter och en webbläsaradapter
 src/components/  byggdelar: rutnätet, familjeredigeraren, dialoger
 src/views/       de tre flikarna

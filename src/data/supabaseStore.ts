@@ -1,5 +1,6 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { currentWeek } from '../lib/weeks'
+import { getSupabaseClient } from './supabaseClient'
 import { normalizeCells } from '../lib/grid'
 import type { Store } from './adapter'
 import type { Family, Field, Settings, Snapshot, Variety } from './types'
@@ -219,14 +220,11 @@ class SupabaseStore implements Store {
   }
 }
 
-/** URL och nyckel bakas in vid bygget. Saknas de körs sidan i lokalt läge. */
+/**
+ * Använder samma klient som inloggningen, så att anropen görs som den
+ * inloggade användaren. Returnerar null när sidan byggts utan nycklar.
+ */
 export function createSupabaseStore(): Store | null {
-  const url = import.meta.env.VITE_SUPABASE_URL?.trim()
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
-  if (!url || !key) return null
-
-  const client = createClient(url, key, {
-    auth: { persistSession: false },
-  })
-  return new SupabaseStore(client)
+  const client = getSupabaseClient()
+  return client ? new SupabaseStore(client) : null
 }
