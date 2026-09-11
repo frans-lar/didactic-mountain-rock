@@ -36,8 +36,19 @@ export interface Variety {
 }
 
 /**
+ * Hur åkern är vriden på skärmen, i grader medurs. Väderstrecken står stilla
+ * och åkern vrids under dem, så att kartan kan läggas åt samma håll som
+ * åkern ligger i verkligheten.
+ */
+export type Rotation = 0 | 90 | 180 | 270
+
+/**
  * En åker. `cells` är en matris med `rows` rader och `cols` rutor per rad,
  * där varje ruta är id:t på sorten som står där, eller null för tom ruta.
+ *
+ * Matrisen lagras alltid ovriden: en rad i matrisen är en odlingsrad, oavsett
+ * hur åkern råkar vara vriden på skärmen. `rotation` påverkar bara utritningen,
+ * så att en vridning varken flyttar om datan eller gör radhandtagen fel.
  */
 export interface Field {
   id: string
@@ -45,6 +56,7 @@ export interface Field {
   rows: number
   cols: number
   cells: (string | null)[][]
+  rotation: Rotation
   position: number
 }
 

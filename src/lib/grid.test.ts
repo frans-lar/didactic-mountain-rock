@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Field } from '../data/types'
+import type { Field, Rotation } from '../data/types'
 import {
+  ROTATIONS,
   cellCounts,
   cellsLostByResize,
   clampSize,
@@ -9,8 +10,15 @@ import {
   emptyCount,
   fillRow,
   normalizeCells,
+  displaySize,
+  handlePlacement,
+  nextRotation,
+  normalizeRotation,
+  plantingRowForTrack,
   resizeCells,
+  rotationLabel,
   setCell,
+  storedCoord,
 } from './grid'
 
 const field = (cells: (string | null)[][]): Field => ({
@@ -19,6 +27,7 @@ const field = (cells: (string | null)[][]): Field => ({
   rows: cells.length,
   cols: cells[0]?.length ?? 0,
   cells,
+  rotation: 0,
   position: 0,
 })
 
@@ -150,5 +159,149 @@ describe('cellsLostByResize', () => {
     expect(cellsLostByResize(f, 1, 1)).toBe(2)
     expect(cellsLostByResize(f, 2, 2)).toBe(0)
     expect(cellsLostByResize(f, 5, 5)).toBe(0)
+  })
+})
+
+describe('vridning', () => {
+  // 2 rader × 3 rutor, med unika markörer så att varje ruta går att följa.
+  const f = (rotation: Rotation): Field => ({
+    ...field([
+      ['a', 'b', 'c'],
+      ['d', 'e', 'f'],
+    ]),
+    rotation,
+  })
+
+  /** Ritar ut rutnätet så som skärmen skulle visa det. */
+  const utritat = (fld: Field): string[][] => {
+    const { rows, cols } = displaySize(fld)
+    return Array.from({ length: rows }, (_, i) =>
+      Array.from({ length: cols }, (_, j) => {
+        const { row, col } = storedCoord(fld, i, j)
+        return fld.cells[row][col] as string
+      }),
+    )
+  }
+
+  it('ovriden ritas rutnätet precis som det lagras', () => {
+    expect(utritat(f(0))).toEqual([
+      ['a', 'b', 'c'],
+      ['d', 'e', 'f'],
+    ])
+  })
+
+  it('ett kvarts varv medurs ställer första raden längst till höger', () => {
+    // a b c        d a
+    // d e f   →    e b
+    //              f c
+    expect(utritat(f(90))).toEqual([
+      ['d', 'a'],
+      ['e', 'b'],
+      ['f', 'c'],
+    ])
+  })
+
+  it('ett halvt varv vänder allt upp och ner', () => {
+    expect(utritat(f(180))).toEqual([
+      ['f', 'e', 'd'],
+      ['c', 'b', 'a'],
+    ])
+  })
+
+  it('tre kvarts varv är ett kvarts varv motsols', () => {
+    expect(utritat(f(270))).toEqual([
+      ['c', 'f'],
+      ['b', 'e'],
+      ['a', 'd'],
+    ])
+  })
+
+  it('byter plats på höjd och bredd vid ett kvarts varv, men inte vid ett halvt', () => {
+    expect(displaySize(f(0))).toEqual({ rows: 2, cols: 3 })
+    expect(displaySize(f(90))).toEqual({ rows: 3, cols: 2 })
+    expect(displaySize(f(180))).toEqual({ rows: 2, cols: 3 })
+    expect(displaySize(f(270))).toEqual({ rows: 3, cols: 2 })
+  })
+
+  it('visar varje ruta exakt en gång, i alla lägen', () => {
+    for (const rotation of ROTATIONS) {
+      const fld = f(rotation)
+      const { rows, cols } = displaySize(fld)
+      const traffar = new Set<string>()
+      for (let i = 0; i < rows; i += 1) {
+        for (let j = 0; j < cols; j += 1) {
+          const { row, col } = storedCoord(fld, i, j)
+          expect(row, `rad utanför matrisen vid ${rotation}°`).toBeGreaterThanOrEqual(0)
+          expect(row).toBeLessThan(fld.rows)
+          expect(col, `kolumn utanför matrisen vid ${rotation}°`).toBeGreaterThanOrEqual(0)
+          expect(col).toBeLessThan(fld.cols)
+          traffar.add(`${row},${col}`)
+        }
+      }
+      expect(traffar.size, `dubbletter eller tappade rutor vid ${rotation}°`).toBe(
+        fld.rows * fld.cols,
+      )
+    }
+  })
+
+  it('fyra kvarts varv är tillbaka på ruta ett', () => {
+    let rotation: Rotation = 0
+    for (let i = 0; i < 4; i += 1) rotation = nextRotation(rotation)
+    expect(rotation).toBe(0)
+    expect(utritat(f(rotation))).toEqual(utritat(f(0)))
+  })
+
+  it('går igenom lägena i ordning', () => {
+    expect([0, 90, 180, 270].map((r) => nextRotation(r as Rotation))).toEqual([90, 180, 270, 0])
+  })
+
+  it('flyttar radhandtagen när odlingsraderna byter riktning', () => {
+    expect(handlePlacement(f(0))).toBe('left')
+    expect(handlePlacement(f(90))).toBe('top')
+    expect(handlePlacement(f(180))).toBe('left')
+    expect(handlePlacement(f(270))).toBe('top')
+  })
+
+  it('låter varje handtag styra rätt odlingsrad i varje läge', () => {
+    for (const rotation of ROTATIONS) {
+      const fld = f(rotation)
+      const { rows, cols } = displaySize(fld)
+      const langsVanster = handlePlacement(fld) === 'left'
+
+      // Ett handtag per spår: en per skärmrad när de sitter till vänster,
+      // en per skärmkolumn när de sitter upptill.
+      const antalHandtag = langsVanster ? rows : cols
+      const styrda = Array.from({ length: antalHandtag }, (_, k) => plantingRowForTrack(fld, k))
+
+      // Alla odlingsrader ska gå att nå, var och en från exakt ett handtag.
+      expect(styrda.length, `fel antal handtag vid ${rotation}°`).toBe(fld.rows)
+      expect([...styrda].sort(), `handtagen täcker inte raderna vid ${rotation}°`).toEqual([0, 1])
+
+      // Och hela spåret handtaget sitter vid ska tillhöra just den odlingsraden,
+      // annars fyller knappen något annat än den utger sig för.
+      styrda.forEach((odlingsrad, k) => {
+        const langdPaSparet = langsVanster ? cols : rows
+        for (let n = 0; n < langdPaSparet; n += 1) {
+          const { row } = langsVanster ? storedCoord(fld, k, n) : storedCoord(fld, n, k)
+          expect(row, `handtag ${k + 1} pekar fel vid ${rotation}°`).toBe(odlingsrad)
+        }
+      })
+    }
+  })
+
+  it('tål skräp i vridningen från databasen', () => {
+    expect(normalizeRotation(90)).toBe(90)
+    expect(normalizeRotation('180')).toBe(180)
+    expect(normalizeRotation(45)).toBe(0)
+    expect(normalizeRotation(null)).toBe(0)
+    expect(normalizeRotation('nej')).toBe(0)
+    expect(normalizeRotation(undefined)).toBe(0)
+  })
+
+  it('beskriver läget i ord', () => {
+    expect(rotationLabel(0)).toBeNull()
+    expect(rotationLabel(90)).toBe('vriden ett kvarts varv')
+    expect(rotationLabel(180)).toBe('vriden ett halvt varv')
+    expect(rotationLabel(270)).toBe('vriden tre kvarts varv')
   })
 })

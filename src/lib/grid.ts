@@ -1,4 +1,4 @@
-import type { Field } from '../data/types'
+import type { Field, Rotation } from '../data/types'
 
 export const MIN_SIZE = 1
 export const MAX_SIZE = 40
@@ -91,4 +91,77 @@ export function cellsLostByResize(field: Field, rows: number, cols: number): num
     })
   })
   return lost
+}
+
+// ── Vridning ──────────────────────────────────────────────────────────────
+//
+// Åkern vrids på skärmen medan väderstrecken står stilla. Matrisen lagras
+// alltid ovriden, så att en odlingsrad förblir en rad i matrisen hur åkern än
+// ligger. Allt som skiljer är var rutorna ritas ut och var radhandtagen sitter.
+
+/** De fyra lägena, i den ordning knappen går igenom dem. */
+export const ROTATIONS: Rotation[] = [0, 90, 180, 270]
+
+/** Tar emot vad som helst från databasen och ger ett giltigt läge. */
+export function normalizeRotation(value: unknown): Rotation {
+  const degrees = Number(value)
+  return degrees === 90 || degrees === 180 || degrees === 270 ? degrees : 0
+}
+
+/** Nästa läge när man vrider ett kvarts varv medurs. */
+export function nextRotation(rotation: Rotation): Rotation {
+  return (((rotation + 90) % 360) as Rotation)
+}
+
+/** Rutnätets mått på skärmen. Ett kvarts varv byter plats på höjd och bredd. */
+export function displaySize(field: Field): { rows: number; cols: number } {
+  return field.rotation === 90 || field.rotation === 270
+    ? { rows: field.cols, cols: field.rows }
+    : { rows: field.rows, cols: field.cols }
+}
+
+/**
+ * Var i den lagrade matrisen rutan på skärmplats (i, j) ligger. Det här är
+ * enda stället som kan indexmatematiken — allt annat frågar den här.
+ */
+export function storedCoord(field: Field, i: number, j: number): { row: number; col: number } {
+  switch (field.rotation) {
+    case 90:
+      return { row: field.rows - 1 - j, col: i }
+    case 180:
+      return { row: field.rows - 1 - i, col: field.cols - 1 - j }
+    case 270:
+      return { row: j, col: field.cols - 1 - i }
+    default:
+      return { row: i, col: j }
+  }
+}
+
+/**
+ * Var radhandtagen hamnar. Odlingsraderna följer med vridningen, så efter ett
+ * kvarts varv löper de uppifrån och ner och handtagen flyttar upp.
+ */
+export function handlePlacement(field: Field): 'left' | 'top' {
+  return field.rotation === 90 || field.rotation === 270 ? 'top' : 'left'
+}
+
+/** Vilken odlingsrad handtaget på plats `track` styr. */
+export function plantingRowForTrack(field: Field, track: number): number {
+  return handlePlacement(field) === 'left'
+    ? storedCoord(field, track, 0).row
+    : storedCoord(field, 0, track).row
+}
+
+/** Läget i ord, för åkerns rubrik. */
+export function rotationLabel(rotation: Rotation): string | null {
+  switch (rotation) {
+    case 90:
+      return 'vriden ett kvarts varv'
+    case 180:
+      return 'vriden ett halvt varv'
+    case 270:
+      return 'vriden tre kvarts varv'
+    default:
+      return null
+  }
 }

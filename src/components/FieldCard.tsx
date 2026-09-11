@@ -10,6 +10,7 @@ import {
   clampSize,
   emptyCount,
   fillRow,
+  rotationLabel,
   setCell,
 } from '../lib/grid'
 import { formatDate } from '../lib/weeks'
@@ -29,6 +30,7 @@ export function FieldCard({ field, varieties }: Props) {
     setFieldCells,
     renameField,
     resizeField,
+    rotateField,
     removeField,
     addVariety,
     updateVariety,
@@ -60,6 +62,7 @@ export function FieldCard({ field, varieties }: Props) {
         <p className="liten svag">
           {field.rows} {field.rows === 1 ? 'rad' : 'rader'} × {field.cols}{' '}
           {field.cols === 1 ? 'ruta' : 'rutor'} · {free} {free === 1 ? 'tom ruta' : 'tomma rutor'}
+          {rotationLabel(field.rotation) ? ` · ${rotationLabel(field.rotation)}` : ''}
         </p>
       </div>
 
@@ -116,6 +119,19 @@ export function FieldCard({ field, varieties }: Props) {
               onFillRow={(row) => paint(selectedId, (id) => fillRow(field, row, id))}
               onSetCell={(row, col) => paint(selectedId, (id) => setCell(field, row, col, id))}
             />
+            <div className="vrid">
+              <button
+                type="button"
+                className="knapp knapp--liten"
+                onClick={() => void rotateField(field)}
+              >
+                ⟳ Vrid åkern ett kvarts varv
+              </button>
+              <span className="liten svag">
+                Väderstrecken står stilla — åkern vrids under dem, så att kartan kan läggas åt
+                samma håll som åkern ligger i verkligheten.
+              </span>
+            </div>
           </div>
         </>
       )}

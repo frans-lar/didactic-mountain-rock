@@ -1,5 +1,5 @@
 import { currentWeek } from '../lib/weeks'
-import { normalizeCells } from '../lib/grid'
+import { normalizeCells, normalizeRotation } from '../lib/grid'
 import type { Store } from './adapter'
 import type { Family, Field, Settings, Snapshot, Variety } from './types'
 import { emptySnapshot } from './types'
@@ -128,6 +128,7 @@ class LocalStore implements Store {
       const fields = (parsed.fields ?? []).map((f) => ({
         ...f,
         cells: normalizeCells(f.cells, f.rows, f.cols),
+        rotation: normalizeRotation(f.rotation),
       }))
       return {
         families: parsed.families ?? [],

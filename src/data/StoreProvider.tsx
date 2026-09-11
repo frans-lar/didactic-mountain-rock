@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { clearVariety, emptyCells, resizeCells } from '../lib/grid'
+import { clearVariety, emptyCells, nextRotation, resizeCells } from '../lib/grid'
 import { nextColor } from '../lib/colors'
 import { newId, type Store } from './adapter'
 import { createStore } from './createStore'
@@ -46,6 +46,8 @@ interface StoreValue {
   addField: (name: string, rows: number, cols: number) => Promise<void>
   renameField: (field: Field, name: string) => Promise<void>
   resizeField: (field: Field, rows: number, cols: number) => Promise<void>
+  /** Vrider åkern ett kvarts varv medurs. Väderstrecken står stilla. */
+  rotateField: (field: Field) => Promise<void>
   setFieldCells: (field: Field, cells: (string | null)[][]) => Promise<void>
   removeField: (id: string) => Promise<void>
 
@@ -236,6 +238,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           rows,
           cols,
           cells: emptyCells(rows, cols),
+          rotation: 0,
           position: current.current.fields.reduce((max, f) => Math.max(max, f.position), -1) + 1,
         }
         return mutate(
@@ -254,6 +257,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       resizeField: (field, rows, cols) => {
         const next = { ...field, rows, cols, cells: resizeCells(field.cells, rows, cols) }
+        return mutate(
+          (s) => upsertField(s, next),
+          () => store.saveField(next),
+        )
+      },
+
+      rotateField: (field) => {
+        const next = { ...field, rotation: nextRotation(field.rotation) }
         return mutate(
           (s) => upsertField(s, next),
           () => store.saveField(next),

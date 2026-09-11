@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { currentWeek } from '../lib/weeks'
 import { getSupabaseClient } from './supabaseClient'
-import { normalizeCells } from '../lib/grid'
+import { normalizeCells, normalizeRotation } from '../lib/grid'
 import type { Store } from './adapter'
 import type { Family, Field, Settings, Snapshot, Variety } from './types'
 
@@ -30,6 +30,7 @@ interface FieldRow {
   rows: number
   cols: number
   cells: unknown
+  rotation: unknown
   position: number
 }
 
@@ -66,6 +67,7 @@ const toField = (row: FieldRow): Field => ({
   rows: row.rows,
   cols: row.cols,
   cells: normalizeCells(row.cells, row.rows, row.cols),
+  rotation: normalizeRotation(row.rotation),
   position: row.position,
 })
 
@@ -186,6 +188,7 @@ class SupabaseStore implements Store {
       rows: field.rows,
       cols: field.cols,
       cells: field.cells,
+      rotation: field.rotation,
       position: field.position,
     })
     check(error, 'spara åkern')

@@ -31,7 +31,14 @@ rader och rutor per rad. Så här ritar du upp den:
    raden delas av två sorter.
 
 Kartan är märkt med väderstreck — **Norr** uppåt, **Söder** nedåt, **Väster** till vänster och
-**Öster** till höger — så att det går att se hur rutnätet ligger mot åkern i verkligheten.
+**Öster** till höger. Ligger åkern åt ett annat håll trycker du på **⟳ Vrid åkern ett kvarts
+varv**: väderstrecken står stilla och åkern vrids under dem, tills kartan ligger åt samma håll
+som åkern gör i verkligheten. Fyra tryck är ett helt varv, tillbaka där du började.
+
+Odlingsraderna följer med vridningen. Ligger åkern ovriden löper de i sidled med handtagen till
+vänster; efter ett kvarts varv löper de uppifrån och ner och handtagen flyttar upp ovanför
+kolumnerna. Knappen fyller alltså alltid samma odlingsrad, hur åkern än ligger. Själva datan
+flyttas aldrig — vridningen är bara hur kartan ritas ut.
 
 Varje ruta visar sortens begynnelsebokstav, så färgen är aldrig det enda som skiljer sorterna åt.
 Under kartan räknas antalet rutor per sort ihop. Åkrar går att byta namn på, ändra storlek på och
@@ -53,8 +60,9 @@ se **samma** schema behövs en gemensam databas. Det är gratis och görs en gå
    - **Project URL** (ser ut som `https://abcdefgh.supabase.co`)
    - **anon public**-nyckeln (en lång textsträng)
 
-> Har du satt upp databasen tidigare, innan sidan hade inloggning? Kör `supabase/schema.sql`
-> igen. Den ersätter de gamla rättigheterna och stänger ute alla som inte loggat in.
+> Har du satt upp databasen tidigare? Kör `supabase/schema.sql` igen. Den ersätter de gamla
+> rättigheterna så att bara inloggade kommer åt datan, och lägger till kolumnen för åkrarnas
+> vridning. Befintliga åkrar får då vridningen "ovriden" och ser ut precis som förut.
 
 ### 2. Skapa gårdens konto
 

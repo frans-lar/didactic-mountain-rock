@@ -34,15 +34,27 @@ create table if not exists week_overrides (
 
 -- Åkrarna ------------------------------------------------------------------
 -- cells är en matris med "rows" rader och "cols" rutor per rad, där varje
--- ruta är id:t på sorten som står där eller null för tom ruta.
+-- ruta är id:t på sorten som står där eller null för tom ruta. Matrisen lagras
+-- alltid ovriden: en rad är en odlingsrad oavsett hur åkern ritas ut.
+-- rotation är bara hur kartan vrids på skärmen, i grader medurs.
 create table if not exists fields (
   id       uuid primary key default gen_random_uuid(),
   name     text not null,
   rows     integer not null default 6 check (rows between 1 and 40),
   cols     integer not null default 10 check (cols between 1 and 40),
   cells    jsonb not null default '[]'::jsonb,
+  rotation integer not null default 0 check (rotation in (0, 90, 180, 270)),
   position integer not null default 0
 );
+
+-- Lägger till vridningen på en databas som sattes upp innan den fanns.
+-- "create table if not exists" ovan rör inte en tabell som redan finns.
+alter table fields
+  add column if not exists rotation integer not null default 0;
+
+do $$ begin
+  alter table fields add constraint fields_rotation_check check (rotation in (0, 90, 180, 270));
+exception when duplicate_object then null; end $$;
 
 -- Potatissorterna på åkrarna ----------------------------------------------
 create table if not exists varieties (

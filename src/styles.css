@@ -761,7 +761,6 @@ p {
 .rutnat__handtag {
   appearance: none;
   cursor: pointer;
-  min-width: 5.2rem;
   height: var(--ruta, 44px);
   border: 2px solid var(--kant-stark);
   border-radius: 8px;
@@ -776,8 +775,50 @@ p {
   gap: 0.3rem;
 }
 
+/* Handtagen till vänster får plats med hela ordet. */
+.rutnat__handtag--left {
+  min-width: 5.2rem;
+}
+
+/* Vriden åker: handtagen står ovanför kolumnerna och rymmer bara siffran,
+   så hörnrutan intill talar om vad siffrorna betyder. */
+.rutnat__handtag--top {
+  width: var(--ruta, 44px);
+  min-width: 0;
+}
+
+.rutnat__horn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--ruta, 44px);
+  padding-right: 0.4rem;
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-svag);
+}
+
+.rutnat__tomtHorn {
+  display: block;
+}
+
 .rutnat__handtag:hover {
   background: #e3d4ba;
+}
+
+/* Vridknappen med sin förklaring. */
+.vrid {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+}
+
+.vrid > .liten {
+  flex: 1 1 16rem;
+  min-width: 0;
 }
 
 .ruta {
