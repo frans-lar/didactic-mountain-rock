@@ -15,7 +15,7 @@ import {
 
 const STEP = 12
 
-/** Schemat: en lista med veckor där ansvarig familj kan bytas. */
+/** Schemat: en lista med veckor där den ansvariga kan bytas. */
 export function ScheduleView() {
   const { snapshot, setWeekFamily, resetWeek } = useStore()
   const { families, settings, overrides } = snapshot
@@ -38,12 +38,12 @@ export function ScheduleView() {
       <div className="kort">
         <div className="kort__rubrik">
           <h2>Hönsschema</h2>
-          <p className="liten svag">Tryck på en familj för att byta ansvarig den veckan.</p>
+          <p className="liten svag">Tryck på ett namn för att byta ansvarig den veckan.</p>
         </div>
 
         {families.length === 0 ? (
           <p className="tomt">
-            Lägg till de ansvariga familjerna under Verktyg, så fylls schemat i automatiskt.
+            Lägg till de ansvariga under Verktyg, så fylls schemat i automatiskt.
           </p>
         ) : (
           <>
@@ -91,7 +91,7 @@ export function ScheduleView() {
                       onClick={() => setPicking(week)}
                     >
                       <span>
-                        {who.family ? `Familjen ${who.family.name}` : 'Ingen ansvarig'}
+                        {who.family ? who.family.name : 'Ingen ansvarig'}
                       </span>
                       <span className="ansvarig__pil" aria-hidden="true">
                         ▾
@@ -136,7 +136,7 @@ export function ScheduleView() {
               }}
             >
               <span className="prick" style={{ backgroundColor: family.color }} aria-hidden="true" />
-              Familjen {family.name}
+              {family.name}
             </button>
           ))}
           <button

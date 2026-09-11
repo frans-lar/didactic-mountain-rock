@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Field, Variety } from '../data/types'
+import type { Field, PlantedVariety } from '../data/types'
 import { initialOf } from '../lib/colors'
 import { displaySize, handlePlacement, plantingRowForTrack, storedCoord } from '../lib/grid'
 
 interface Props {
   field: Field
-  varieties: Variety[]
+  varieties: PlantedVariety[]
   /** Sorten som målas ut, eller null för att sudda. */
-  selected: Variety | null
+  selected: PlantedVariety | null
   /** Tar en odlingsrad, inte en skärmrad. */
   onFillRow: (row: number) => void
   /** Tar plats i den lagrade matrisen, inte på skärmen. */

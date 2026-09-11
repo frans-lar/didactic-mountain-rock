@@ -1,7 +1,7 @@
 import { currentWeek } from '../lib/weeks'
 import { normalizeCells, normalizeRotation } from '../lib/grid'
 import type { Store } from './adapter'
-import type { Family, Field, Settings, Snapshot, Variety } from './types'
+import type { Family, Field, Settings, Snapshot, Variety, VarietyType } from './types'
 import { emptySnapshot } from './types'
 
 const KEY = 'vastergarden:v1'
@@ -92,6 +92,26 @@ class LocalStore implements Store {
     }))
   }
 
+  async saveVarietyType(type: VarietyType): Promise<void> {
+    this.update((s) => {
+      const varietyTypes = s.varietyTypes.some((t) => t.id === type.id)
+        ? s.varietyTypes.map((t) => (t.id === type.id ? type : t))
+        : [...s.varietyTypes, type]
+      return { ...s, varietyTypes }
+    })
+  }
+
+  async deleteVarietyType(type: VarietyType, clearedFields: Field[]): Promise<void> {
+    const cleared = new Map(clearedFields.map((f) => [f.id, f.cells]))
+    this.update((s) => ({
+      ...s,
+      varietyTypes: s.varietyTypes.filter((t) => t.id !== type.id),
+      // Speglar databasens kaskad: planteringarna följer med sorten ut.
+      varieties: s.varieties.filter((v) => v.typeId !== type.id),
+      fields: s.fields.map((f) => (cleared.has(f.id) ? { ...f, cells: cleared.get(f.id)! } : f)),
+    }))
+  }
+
   async saveVariety(variety: Variety): Promise<void> {
     this.update((s) => {
       const varieties = s.varieties.some((v) => v.id === variety.id)
@@ -135,6 +155,7 @@ class LocalStore implements Store {
         settings: parsed.settings ?? fresh.settings,
         overrides: parsed.overrides ?? [],
         fields,
+        varietyTypes: parsed.varietyTypes ?? [],
         varieties: parsed.varieties ?? [],
       }
     } catch {

@@ -1,4 +1,8 @@
-/** En av familjerna som delar på hönsansvaret. */
+/**
+ * En ansvarig för hönorna: en familj eller en enskild person. Typen och
+ * databastabellen heter family av historiska skäl; i gränssnittet heter det
+ * ansvarig, och namnet skrivs alltid ut precis som det matats in.
+ */
 export interface Family {
   id: string
   name: string
@@ -24,15 +28,42 @@ export interface WeekOverride {
   familyId: string | null
 }
 
-/** En potatissort planterad på en åker. */
+/**
+ * En potatissort i gårdens katalog — den som väljs när något ska planteras.
+ * Namn och färg hör till sorten, inte till en enskild åker, så King Edward
+ * har samma färg på alla kartor och byter namn på alla samtidigt.
+ */
+export interface VarietyType {
+  id: string
+  name: string
+  color: string
+  /** Allmän anteckning om sorten, t.ex. "mjölig, bra till mos". */
+  note: string
+  position: number
+}
+
+/**
+ * En plantering: en sort ur katalogen som står på en viss åker. Det är den
+ * här radens id som rutorna i `Field.cells` pekar på, så samma sort kan stå
+ * på flera åkrar med olika planteringsdatum.
+ */
 export interface Variety {
   id: string
   fieldId: string
-  name: string
+  typeId: string
   /** ISO-datum (YYYY-MM-DD), eller null om planteringsdatum inte angetts. */
   plantedOn: string | null
-  color: string
+  /** Anteckning om just den här planteringen. */
   note: string
+}
+
+/**
+ * En plantering med sortens namn och färg inlagda. Vyerna arbetar med den
+ * här, så att de slipper slå upp katalogen på egen hand.
+ */
+export interface PlantedVariety extends Variety {
+  name: string
+  color: string
 }
 
 /**
@@ -66,6 +97,7 @@ export interface Snapshot {
   settings: Settings
   overrides: WeekOverride[]
   fields: Field[]
+  varietyTypes: VarietyType[]
   varieties: Variety[]
 }
 
@@ -74,5 +106,6 @@ export const emptySnapshot = (): Snapshot => ({
   settings: { anchorYear: new Date().getFullYear(), anchorWeek: 1 },
   overrides: [],
   fields: [],
+  varietyTypes: [],
   varieties: [],
 })

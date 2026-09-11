@@ -9,18 +9,18 @@ import {
   type ReactNode,
 } from 'react'
 import { clearVariety, emptyCells, nextRotation, resizeCells } from '../lib/grid'
+import { fieldsUsingType } from '../lib/varieties'
 import { nextColor } from '../lib/colors'
 import { newId, type Store } from './adapter'
 import { createStore } from './createStore'
-import type { Family, Field, Settings, Snapshot, Variety } from './types'
+import type { Family, Field, Settings, Snapshot, Variety, VarietyType } from './types'
 import { emptySnapshot } from './types'
 
 type Status = 'loading' | 'ready' | 'failed'
 
-interface NewVariety {
-  name: string
+interface NewPlanting {
+  typeId: string
   plantedOn: string | null
-  color?: string
   note?: string
 }
 
@@ -51,9 +51,17 @@ interface StoreValue {
   setFieldCells: (field: Field, cells: (string | null)[][]) => Promise<void>
   removeField: (id: string) => Promise<void>
 
-  addVariety: (field: Field, variety: NewVariety) => Promise<void>
+  /** Lägger till en sort i gårdens katalog och ger tillbaka dess id. */
+  addVarietyType: (name: string, note?: string, color?: string) => Promise<string>
+  updateVarietyType: (type: VarietyType) => Promise<void>
+  removeVarietyType: (type: VarietyType) => Promise<void>
+
+  addVariety: (field: Field, planting: NewPlanting) => Promise<void>
   updateVariety: (variety: Variety) => Promise<void>
   removeVariety: (field: Field, variety: Variety) => Promise<void>
+
+  /** Tömmer alla rutor på åkern. Sorterna som är inlagda ligger kvar. */
+  resetField: (field: Field) => Promise<void>
 }
 
 const StoreContext = createContext<StoreValue | null>(null)
@@ -271,6 +279,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         )
       },
 
+      resetField: (field) => {
+        const next = { ...field, cells: emptyCells(field.rows, field.cols) }
+        return mutate(
+          (s) => upsertField(s, next),
+          () => store.saveField(next),
+        )
+      },
+
       setFieldCells: (field, cells) => {
         const next = { ...field, cells }
         return mutate(
@@ -289,13 +305,62 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           () => store.deleteField(id),
         ),
 
+      addVarietyType: async (name, note, color) => {
+        const type: VarietyType = {
+          id: newId(),
+          name,
+          color: color ?? nextColor(current.current.varietyTypes.map((t) => t.color)),
+          note: note ?? '',
+          position:
+            current.current.varietyTypes.reduce((max, t) => Math.max(max, t.position), -1) + 1,
+        }
+        await mutate(
+          (s) => ({ ...s, varietyTypes: [...s.varietyTypes, type] }),
+          () => store.saveVarietyType(type),
+        )
+        return type.id
+      },
+
+      updateVarietyType: (type) =>
+        mutate(
+          (s) => ({
+            ...s,
+            varietyTypes: s.varietyTypes.map((t) => (t.id === type.id ? type : t)),
+          }),
+          () => store.saveVarietyType(type),
+        ),
+
+      removeVarietyType: (type) => {
+        // Sorten kan stå på flera åkrar. Rutorna på var och en av dem måste
+        // tömmas, annars pekar de på planteringar som inte finns kvar.
+        const doomed = new Set(
+          current.current.varieties.filter((v) => v.typeId === type.id).map((v) => v.id),
+        )
+        const cleared = fieldsUsingType(type.id, current.current.varieties)
+          .flatMap((fieldId) => current.current.fields.filter((f) => f.id === fieldId))
+          .map((field) => ({
+            ...field,
+            cells: field.cells.map((row) => row.map((cell) => (cell && doomed.has(cell) ? null : cell))),
+          }))
+        const clearedById = new Map(cleared.map((f) => [f.id, f]))
+
+        return mutate(
+          (s) => ({
+            ...s,
+            varietyTypes: s.varietyTypes.filter((t) => t.id !== type.id),
+            varieties: s.varieties.filter((v) => v.typeId !== type.id),
+            fields: s.fields.map((f) => clearedById.get(f.id) ?? f),
+          }),
+          () => store.deleteVarietyType(type, cleared),
+        )
+      },
+
       addVariety: (field, input) => {
         const variety: Variety = {
           id: newId(),
           fieldId: field.id,
-          name: input.name,
+          typeId: input.typeId,
           plantedOn: input.plantedOn,
-          color: input.color ?? nextColor(current.current.varieties.map((v) => v.color)),
           note: input.note ?? '',
         }
         return mutate(

@@ -1,4 +1,4 @@
-import type { Family, Field, Settings, Snapshot, Variety } from './types'
+import type { Family, Field, Settings, Snapshot, Variety, VarietyType } from './types'
 
 /**
  * Allt som vyerna behöver kunna göra med gårdens data. Varken vyer eller
@@ -32,8 +32,16 @@ export interface Store {
   saveField(field: Field): Promise<void>
   deleteField(id: string): Promise<void>
 
+  /** Sorten i gårdens katalog. */
+  saveVarietyType(type: VarietyType): Promise<void>
+  /**
+   * Tar bort sorten ur katalogen. Planteringarna av sorten försvinner med
+   * den, och rutnäten som pekade på dem skickas med redan tömda.
+   */
+  deleteVarietyType(type: VarietyType, clearedFields: Field[]): Promise<void>
+
   saveVariety(variety: Variety): Promise<void>
-  /** Tar bort sorten och tömmer dess rutor på åkern. */
+  /** Tar bort planteringen och tömmer dess rutor på åkern. */
   deleteVariety(variety: Variety, cells: (string | null)[][]): Promise<void>
 }
 

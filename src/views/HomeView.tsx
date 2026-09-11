@@ -28,7 +28,7 @@ export function HomeView({ onNavigate }: Props) {
         <div className="kort">
           <h2>Välkommen till Västergården</h2>
           <p style={{ marginTop: '0.75rem' }}>
-            Börja med att lägga till familjerna som delar på hönsansvaret. Det gör du under
+            Börja med att lägga till dem som delar på hönsansvaret. Det gör du under
             Verktyg. Sedan räknar sidan ut turordningen vecka för vecka, och du kan ändra
             enstaka veckor när någon byter.
           </p>
@@ -54,7 +54,7 @@ export function HomeView({ onNavigate }: Props) {
             Denna vecka · vecka {thisWeek.week} · {formatWeekRange(thisWeek)}
           </p>
           <p className="nu__namn">
-            {now.family ? `Familjen ${now.family.name}` : 'Ingen ansvarig'}
+            {now.family ? now.family.name : 'Ingen ansvarig'}
           </p>
           <p className="nu__text">
             {now.family ? 'har hönsansvaret' : 'är utsedd för den här veckan'}
@@ -63,7 +63,7 @@ export function HomeView({ onNavigate }: Props) {
         <div className="nu__botten">
           <p>
             <strong>Nästa vecka (v. {nextWeek.week}):</strong>{' '}
-            {next.family ? `Familjen ${next.family.name}` : 'ingen ansvarig'}
+            {next.family ? next.family.name : 'ingen ansvarig'}
           </p>
           <button type="button" className="knapp" onClick={() => onNavigate('schema')}>
             Visa hela schemat

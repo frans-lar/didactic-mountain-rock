@@ -24,8 +24,16 @@ också att välja *ingen ansvarig*, och att återställa en vecka till turordnin
 Under schemat ställer man in var turordningen börjar. Den som står först bland de ansvariga har
 startveckan.
 
-**Verktyg** innehåller **Ansvariga**: familjerna som delar på hönsansvaret. Här lägger man till
-dem, byter namn, väljer färg, ändrar ordning och tar bort. Ordningen i listan är turordningen.
+**Verktyg** innehåller två listor.
+
+**Ansvariga** är de som delar på hönsansvaret. Här lägger man till dem, byter namn, väljer färg,
+ändrar ordning och tar bort. Ordningen i listan är turordningen. En ansvarig kan lika gärna vara
+en enskild person som en hel familj, så namnet skrivs alltid ut precis som det matats in.
+
+**Potatissorter** är gårdens sortlista — den man väljer ur när något ska planteras. Namn och färg
+hör till sorten, inte till en enskild åker, så King Edward ser likadan ut på alla kartor och byter
+namn på alla samtidigt. Tar man bort en sort försvinner den från de åkrar där den står, och
+rutorna töms; bekräftelsen säger vilka åkrar det gäller.
 
 **Potatisåkrar** är en översikt: bara kartorna över de åkrar du lagt till, så att det går att se
 vad som står var utan att leta. Ingenting går att ändra härifrån — det ska gå att ögna igenom
@@ -35,7 +43,10 @@ där sköts allt som rör just den åkern.
 På åkerns sida är åkern ett rutnät vars storlek du anger i antal rader och rutor per rad. Så här
 ritar du upp den:
 
-1. Lägg till potatissorterna som står på åkern — namn, planteringsdatum, färg och en anteckning.
+1. Tryck på **+ Plantera potatis** och välj en sort ur gårdens sortlista. Står sorten inte i
+   listan väljer du *Lägg till en ny sort…* och skriver namnet — då sparas den i listan under
+   Verktyg och finns att välja direkt nästa gång. Planteringsdatum och en anteckning hör till
+   just den här planteringen, så samma sort kan ha olika datum på olika åkrar.
 2. Tryck på sorten du vill måla med (eller på **Sudda**).
 3. Tryck på **Rad 1**, **Rad 2** … för att fylla en hel odlingsrad, eller på en enskild ruta om
    raden delas av två sorter.
@@ -51,8 +62,10 @@ kolumnerna. Knappen fyller alltså alltid samma odlingsrad, hur åkern än ligge
 flyttas aldrig — vridningen är bara hur kartan ritas ut.
 
 Varje ruta visar sortens begynnelsebokstav, så färgen är aldrig det enda som skiljer sorterna åt.
-Under kartan räknas antalet rutor per sort ihop. Åkern byter du namn på, ändrar storlek på, vrider och tar bort från samma sida — allt som tar
-bort något frågar först och säger vad som försvinner. Nya åkrar lägger du till från översikten.
+Under kartan räknas antalet rutor per sort ihop. Åkern byter du namn på, ändrar storlek på, vrider och tar bort från samma sida. **Återställ
+åkern** tömmer alla rutor inför en ny säsong medan sorterna ligger kvar, så att du kan måla om
+direkt. Allt som tar bort något frågar först och säger vad som försvinner. Nya åkrar lägger du
+till från översikten.
 
 ## Så sätter du igång
 
@@ -71,8 +84,9 @@ se **samma** schema behövs en gemensam databas. Det är gratis och görs en gå
    - **anon public**-nyckeln (en lång textsträng)
 
 > Har du satt upp databasen tidigare? Kör `supabase/schema.sql` igen. Den ersätter de gamla
-> rättigheterna så att bara inloggade kommer åt datan, och lägger till kolumnen för åkrarnas
-> vridning. Befintliga åkrar får då vridningen "ovriden" och ser ut precis som förut.
+> rättigheterna så att bara inloggade kommer åt datan, lägger till kolumnen för åkrarnas
+> vridning, och flyttar upp sorterna i den gemensamma sortlistan. Samma sort på två åkrar blir
+> en post i listan, och planteringarnas datum, anteckningar och rutor följer med oförändrade.
 
 ### 2. Skapa gårdens konto
 

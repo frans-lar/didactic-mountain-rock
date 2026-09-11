@@ -4,8 +4,8 @@ import { inRotationOrder, rotationFor } from '../lib/rotation'
 import { addWeeksToKey, currentWeek, weeksInYear } from '../lib/weeks'
 
 /**
- * Ställer in var turordningen börjar: vilken vecka, och vilken familj som
- * har den veckan. Familjen väljs genom att flytta den först i turordningen,
+ * Ställer in var turordningen börjar: vilken vecka, och vem som har den
+ * veckan. Den ansvariga väljs genom att flytta den först i turordningen,
  * så det finns bara ett ställe där ordningen bestäms.
  */
 export function RotationSettings() {
@@ -47,7 +47,7 @@ export function RotationSettings() {
         Turordningen räknas framåt och bakåt från den här veckan.{' '}
         {ordered.length > 0 ? (
           <>
-            Familjen <strong>{ordered[0].name}</strong> har startveckan. Vill du att någon annan
+            <strong>{ordered[0].name}</strong> har startveckan. Vill du att någon annan
             ska börja, flytta dem först i listan under Ansvariga i Verktyg.
           </>
         ) : (

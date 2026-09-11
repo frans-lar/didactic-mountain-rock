@@ -4,6 +4,7 @@ import { FieldSummary } from '../components/FieldSummary'
 import { Modal } from '../components/Modal'
 import { useStore } from '../data/StoreProvider'
 import { MAX_SIZE, MIN_SIZE, clampSize } from '../lib/grid'
+import { plantingsOnField } from '../lib/varieties'
 
 /**
  * Åkrarna i två lägen. Översikten visar bara kartorna, så att det går att se
@@ -26,9 +27,7 @@ export function FieldsView() {
   const trimmed = name.trim()
 
   const varietiesFor = (fieldId: string) =>
-    snapshot.varieties
-      .filter((v) => v.fieldId === fieldId)
-      .sort((a, b) => a.name.localeCompare(b.name, 'sv'))
+    plantingsOnField(fieldId, snapshot.varieties, snapshot.varietyTypes)
 
   const create = () => {
     if (!trimmed) return

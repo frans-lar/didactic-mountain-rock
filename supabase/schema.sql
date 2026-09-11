@@ -56,22 +56,71 @@ do $$ begin
   alter table fields add constraint fields_rotation_check check (rotation in (0, 90, 180, 270));
 exception when duplicate_object then null; end $$;
 
--- Potatissorterna på åkrarna ----------------------------------------------
+-- Gårdens potatissorter ----------------------------------------------------
+-- Katalogen man väljer ur när något ska planteras. Namn och färg hör till
+-- sorten, så King Edward ser likadan ut på alla åkrar.
+create table if not exists variety_types (
+  id       uuid primary key default gen_random_uuid(),
+  name     text not null,
+  color    text not null default '#4f6b3a',
+  note     text not null default '',
+  position integer not null default 0
+);
+
+-- Planteringar -------------------------------------------------------------
+-- En sort ur katalogen som står på en viss åker. Rutorna i fields.cells pekar
+-- på den här radens id, så samma sort kan stå på flera åkrar med olika datum.
 create table if not exists varieties (
   id         uuid primary key default gen_random_uuid(),
   field_id   uuid not null references fields (id) on delete cascade,
-  name       text not null,
+  type_id    uuid references variety_types (id) on delete cascade,
   planted_on date,
-  color      text not null default '#4f6b3a',
   note       text not null default ''
 );
 
 create index if not exists varieties_field_id_idx on varieties (field_id);
 
+-- Uppgradering från tiden då sorten låg direkt på planteringen -------------
+-- "create table if not exists" ovan rör inte en tabell som redan finns, så
+-- kolumnen läggs till här och de gamla sorterna flyttas upp i katalogen.
+alter table varieties add column if not exists type_id uuid references variety_types (id) on delete cascade;
+
+do $$
+declare
+  gammal record;
+  sort_id uuid;
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'varieties' and column_name = 'name'
+  ) then
+    for gammal in execute
+      'select name, min(color) as color from varieties where type_id is null group by name'
+    loop
+      select id into sort_id from variety_types where lower(name) = lower(gammal.name) limit 1;
+      if sort_id is null then
+        insert into variety_types (name, color) values (gammal.name, gammal.color)
+        returning id into sort_id;
+      end if;
+      execute 'update varieties set type_id = $1 where type_id is null and name = $2'
+        using sort_id, gammal.name;
+    end loop;
+
+    execute 'alter table varieties drop column name';
+    execute 'alter table varieties drop column color';
+  end if;
+end
+$$;
+
+-- Indexet skapas först här: på en äldre databas finns kolumnen inte förrän
+-- uppgraderingen ovan har lagt till den.
+create index if not exists varieties_type_id_idx on varieties (type_id);
+
 -- Åtkomst ------------------------------------------------------------------
 -- Kör om den här filen om du tidigare satt upp databasen utan inloggning:
 -- policyerna nedan ersätter de gamla och stänger ute rollen "anon".
 alter table families       enable row level security;
+alter table variety_types  enable row level security;
 alter table settings       enable row level security;
 alter table week_overrides enable row level security;
 alter table fields         enable row level security;
@@ -81,6 +130,7 @@ drop policy if exists open_access on families;
 drop policy if exists open_access on settings;
 drop policy if exists open_access on week_overrides;
 drop policy if exists open_access on fields;
+drop policy if exists open_access on variety_types;
 drop policy if exists open_access on varieties;
 
 create policy open_access on families
@@ -90,6 +140,8 @@ create policy open_access on settings
 create policy open_access on week_overrides
   for all to authenticated using (true) with check (true);
 create policy open_access on fields
+  for all to authenticated using (true) with check (true);
+create policy open_access on variety_types
   for all to authenticated using (true) with check (true);
 create policy open_access on varieties
   for all to authenticated using (true) with check (true);
@@ -111,6 +163,10 @@ exception when duplicate_object then null; when undefined_object then null; end 
 
 do $$ begin
   alter publication supabase_realtime add table fields;
+exception when duplicate_object then null; when undefined_object then null; end $$;
+
+do $$ begin
+  alter publication supabase_realtime add table variety_types;
 exception when duplicate_object then null; when undefined_object then null; end $$;
 
 do $$ begin

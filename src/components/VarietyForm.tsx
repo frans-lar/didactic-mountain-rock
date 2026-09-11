@@ -1,106 +1,137 @@
 import { useState } from 'react'
-import type { Variety } from '../data/types'
-import { nextColor } from '../lib/colors'
+import { useStore } from '../data/StoreProvider'
+import type { PlantedVariety } from '../data/types'
 import { ColorPicker } from './ColorPicker'
 import { Modal } from './Modal'
 
-export interface VarietyDraft {
-  name: string
-  plantedOn: string | null
-  color: string
-  note: string
-}
+/** Värdet i väljaren när en sort som inte finns än ska skapas. */
+const NY_SORT = 'ny'
 
 interface Props {
   open: boolean
-  /** Sorten som ändras, eller null när en ny ska läggas till. */
-  variety: Variety | null
-  /** Färger som redan används på åkern, så att en ny sort får en egen. */
+  /** Planteringen som ändras, eller null när en ny ska läggas till. */
+  planting: PlantedVariety | null
+  /** Sorter ur katalogen som går att välja. Den valda sorten ingår vid ändring. */
+  choices: { id: string; name: string; color: string }[]
+  /** Färger som redan används, så att en nyskapad sort får en egen. */
   usedColors: string[]
-  onSave: (draft: VarietyDraft) => void
+  onSave: (input: { typeId: string; plantedOn: string | null; note: string }) => void
   onClose: () => void
 }
 
-const emptyDraft = (usedColors: string[]): VarietyDraft => ({
-  name: '',
-  plantedOn: null,
-  color: nextColor(usedColors),
-  note: '',
-})
+/**
+ * Lägger till eller ändrar en plantering på en åker. Sorten väljs ur gårdens
+ * katalog, men går också att skapa på plats — då sparas den i katalogen och
+ * finns att välja på nästa åker.
+ */
+export function VarietyForm({ open, planting, choices, usedColors, onSave, onClose }: Props) {
+  const { addVarietyType } = useStore()
 
-/** Formulär för att lägga till eller ändra en potatissort. */
-export function VarietyForm({ open, variety, usedColors, onSave, onClose }: Props) {
-  const [draft, setDraft] = useState<VarietyDraft>(() => emptyDraft(usedColors))
-  // Nollställer formuläret varje gång dialogen öppnas. Att stängningen ingår i
-  // nyckeln är poängen: annars skulle två sorter som läggs till efter varandra
-  // dela samma nyckel ("ny"), och den andra ärva färg och datum från den första.
-  const [key, setKey] = useState<string>('')
-  const wanted = `${variety ? variety.id : 'ny'}:${open}`
+  const [typeId, setTypeId] = useState<string>(NY_SORT)
+  const [newName, setNewName] = useState('')
+  const [newColor, setNewColor] = useState<string | null>(null)
+  const [plantedOn, setPlantedOn] = useState<string | null>(null)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  // Fälten fylls om varje gång dialogen öppnas. Att stängningen ingår i
+  // nyckeln är poängen: annars ärver nästa plantering den förras värden.
+  const [key, setKey] = useState('')
+  const wanted = `${planting ? planting.id : 'ny'}:${open}`
   if (key !== wanted) {
-    // Nyckeln följer med även när dialogen stängs, så att nästa öppning
-    // alltid ser en ny nyckel och verkligen nollställer fälten.
     setKey(wanted)
     if (open) {
-      setDraft(
-        variety
-          ? {
-              name: variety.name,
-              plantedOn: variety.plantedOn,
-              color: variety.color,
-              note: variety.note,
-            }
-          : emptyDraft(usedColors),
-      )
+      setTypeId(planting ? planting.typeId : (choices[0]?.id ?? NY_SORT))
+      setPlantedOn(planting?.plantedOn ?? null)
+      setNote(planting?.note ?? '')
+      setNewName('')
+      setNewColor(null)
+      setBusy(false)
     }
   }
 
-  const name = draft.name.trim()
+  const skaparNy = typeId === NY_SORT
+  const namn = newName.trim()
+  const kanSpara = skaparNy ? namn.length > 0 : typeId.length > 0
+
+  const save = async () => {
+    if (!kanSpara || busy) return
+    setBusy(true)
+
+    // En ny sort läggs till i katalogen först, så att planteringen har något
+    // att peka på — och så att sorten finns kvar till nästa gång.
+    const id = skaparNy ? await addVarietyType(namn, '', newColor ?? undefined) : typeId
+    onSave({ typeId: id, plantedOn, note: note.trim() })
+  }
 
   return (
     <Modal
       open={open}
-      title={variety ? 'Ändra potatissort' : 'Lägg till potatissort'}
+      title={planting ? 'Ändra plantering' : 'Lägg till potatis på åkern'}
       onClose={onClose}
     >
       <div className="falt">
-        <label htmlFor="sort-namn">Sort</label>
-        <input
-          id="sort-namn"
-          type="text"
-          value={draft.name}
-          placeholder="t.ex. King Edward"
-          onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-        />
+        <label htmlFor="plantering-sort">Sort</label>
+        <select
+          id="plantering-sort"
+          value={typeId}
+          onChange={(event) => setTypeId(event.target.value)}
+        >
+          {choices.map((choice) => (
+            <option key={choice.id} value={choice.id}>
+              {choice.name}
+            </option>
+          ))}
+          <option value={NY_SORT}>+ Lägg till en ny sort…</option>
+        </select>
+        {!skaparNy && choices.length > 0 && (
+          <span className="liten svag">Sorterna kommer från listan under Verktyg.</span>
+        )}
       </div>
 
+      {skaparNy && (
+        <>
+          <div className="falt">
+            <label htmlFor="ny-sort-namn">Namn på den nya sorten</label>
+            <input
+              id="ny-sort-namn"
+              type="text"
+              value={newName}
+              placeholder="t.ex. King Edward"
+              onChange={(event) => setNewName(event.target.value)}
+            />
+            <span className="liten svag">
+              Sorten sparas i listan under Verktyg och går att välja direkt nästa gång.
+            </span>
+          </div>
+          <ColorPicker
+            label="Färg på kartan"
+            value={newColor ?? usedColors[usedColors.length - 1] ?? '#4f6b3a'}
+            onChange={setNewColor}
+          />
+        </>
+      )}
+
       <div className="falt">
-        <label htmlFor="sort-datum">Planterad (kan lämnas tom)</label>
+        <label htmlFor="plantering-datum">Planterad (kan lämnas tom)</label>
         <input
-          id="sort-datum"
+          id="plantering-datum"
           type="date"
-          value={draft.plantedOn ?? ''}
-          onChange={(event) =>
-            setDraft({ ...draft, plantedOn: event.target.value ? event.target.value : null })
-          }
+          value={plantedOn ?? ''}
+          onChange={(event) => setPlantedOn(event.target.value ? event.target.value : null)}
         />
       </div>
 
       <div className="falt">
-        <label htmlFor="sort-anteckning">Anteckning (kan lämnas tom)</label>
+        <label htmlFor="plantering-anteckning">Anteckning om planteringen (kan lämnas tom)</label>
         <input
-          id="sort-anteckning"
+          id="plantering-anteckning"
           type="text"
-          value={draft.note}
+          value={note}
           placeholder="t.ex. sättpotatis från Ekgården"
-          onChange={(event) => setDraft({ ...draft, note: event.target.value })}
+          onChange={(event) => setNote(event.target.value)}
         />
       </div>
-
-      <ColorPicker
-        label="Färg på kartan"
-        value={draft.color}
-        onChange={(color) => setDraft({ ...draft, color })}
-      />
 
       <div className="dialog__knappar">
         <button type="button" className="knapp" onClick={onClose}>
@@ -109,8 +140,8 @@ export function VarietyForm({ open, variety, usedColors, onSave, onClose }: Prop
         <button
           type="button"
           className="knapp knapp--stark"
-          disabled={!name}
-          onClick={() => onSave({ ...draft, name })}
+          disabled={!kanSpara || busy}
+          onClick={() => void save()}
         >
           Spara
         </button>

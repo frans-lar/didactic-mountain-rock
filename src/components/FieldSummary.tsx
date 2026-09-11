@@ -1,11 +1,11 @@
-import type { Field, Variety } from '../data/types'
+import type { Field, PlantedVariety } from '../data/types'
 import { initialOf } from '../lib/colors'
 import { cellCounts, rotationLabel } from '../lib/grid'
 import { FieldGrid } from './FieldGrid'
 
 interface Props {
   field: Field
-  varieties: Variety[]
+  varieties: PlantedVariety[]
   onOpen: () => void
 }
 

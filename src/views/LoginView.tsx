@@ -96,7 +96,7 @@ export function LoginView() {
         </form>
 
         <p className="liten svag" style={{ marginTop: '1.25rem', textAlign: 'center' }}>
-          Lösenordet delas mellan de tre familjerna. Har du tappat bort det kan den som satte
+          Lösenordet delas mellan alla som ska in på sidan. Har du tappat bort det kan den som satte
           upp sidan byta det i Supabase.
         </p>
       </main>

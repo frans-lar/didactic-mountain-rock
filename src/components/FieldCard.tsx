@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../data/StoreProvider'
-import type { Field, Variety } from '../data/types'
+import type { Field, PlantedVariety } from '../data/types'
 import { initialOf } from '../lib/colors'
 import {
   MAX_SIZE,
@@ -14,23 +14,26 @@ import {
   setCell,
 } from '../lib/grid'
 import { formatDate } from '../lib/weeks'
+import { inCatalogueOrder } from '../lib/varieties'
 import { ConfirmDialog } from './ConfirmDialog'
 import { FieldGrid } from './FieldGrid'
 import { Modal } from './Modal'
-import { VarietyForm, type VarietyDraft } from './VarietyForm'
+import { VarietyForm } from './VarietyForm'
 
 interface Props {
   field: Field
-  varieties: Variety[]
+  varieties: PlantedVariety[]
 }
 
 /** En åker: rutnät, sortpalett, sortlista och inställningar. */
 export function FieldCard({ field, varieties }: Props) {
   const {
+    snapshot,
     setFieldCells,
     renameField,
     resizeField,
     rotateField,
+    resetField,
     removeField,
     addVariety,
     updateVariety,
@@ -42,11 +45,20 @@ export function FieldCard({ field, varieties }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = varieties.find((v) => v.id === selectedId) ?? null
 
-  const [editingVariety, setEditingVariety] = useState<Variety | null>(null)
+  const [editingVariety, setEditingVariety] = useState<PlantedVariety | null>(null)
   const [formOpen, setFormOpen] = useState(false)
-  const [removingVariety, setRemovingVariety] = useState<Variety | null>(null)
+  const [removingVariety, setRemovingVariety] = useState<PlantedVariety | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [removingField, setRemovingField] = useState(false)
+  const [resetting, setResetting] = useState(false)
+
+  // Sorter att välja bland: hela katalogen, men de som redan står på åkern
+  // utgår, så att samma sort inte hamnar där två gånger. Vid ändring måste
+  // planteringens egen sort finnas kvar i listan för att kunna visas.
+  const planted = new Set(varieties.map((v) => v.typeId))
+  const choices = inCatalogueOrder(snapshot.varietyTypes).filter(
+    (t) => !planted.has(t.id) || t.id === editingVariety?.typeId,
+  )
 
   const counts = cellCounts(field)
   const free = emptyCount(field)
@@ -68,7 +80,7 @@ export function FieldCard({ field, varieties }: Props) {
 
       {varieties.length === 0 ? (
         <p className="tomt" style={{ marginTop: '1rem' }}>
-          Lägg till en potatissort för att kunna rita upp åkern.
+          Plantera en potatissort på åkern för att kunna rita upp den.
         </p>
       ) : (
         <>
@@ -196,24 +208,33 @@ export function FieldCard({ field, varieties }: Props) {
               setFormOpen(true)
             }}
           >
-            + Lägg till potatissort
+            + Plantera potatis
           </button>
           <button type="button" className="knapp" onClick={() => setSettingsOpen(true)}>
             Ändra åkern
+          </button>
+          <button
+            type="button"
+            className="knapp"
+            onClick={() => setResetting(true)}
+            disabled={free === field.rows * field.cols}
+          >
+            Återställ åkern
           </button>
         </div>
       </div>
 
       <VarietyForm
         open={formOpen}
-        variety={editingVariety}
-        usedColors={varieties.map((v) => v.color)}
+        planting={editingVariety}
+        choices={choices}
+        usedColors={snapshot.varietyTypes.map((t) => t.color)}
         onClose={() => setFormOpen(false)}
-        onSave={(draft: VarietyDraft) => {
+        onSave={(input) => {
           if (editingVariety) {
-            void updateVariety({ ...editingVariety, ...draft })
+            void updateVariety({ ...editingVariety, ...input })
           } else {
-            void addVariety(field, draft)
+            void addVariety(field, input)
           }
           setFormOpen(false)
         }}
@@ -221,15 +242,15 @@ export function FieldCard({ field, varieties }: Props) {
 
       <ConfirmDialog
         open={removingVariety !== null}
-        title="Ta bort potatissort"
+        title="Ta bort planteringen"
         message={
           removingVariety
-            ? `${removingVariety.name} tas bort, och dess ${
+            ? `${removingVariety.name} tas bort från ${field.name}, och dess ${
                 counts.get(removingVariety.id) ?? 0
-              } rutor på ${field.name} blir tomma.`
+              } rutor blir tomma. Sorten finns kvar i listan under Verktyg.`
             : ''
         }
-        confirmLabel="Ta bort sorten"
+        confirmLabel="Ta bort från åkern"
         onConfirm={() => {
           if (removingVariety) void removeVariety(field, removingVariety)
           if (removingVariety?.id === selectedId) setSelectedId(null)
@@ -248,6 +269,20 @@ export function FieldCard({ field, varieties }: Props) {
           setSettingsOpen(false)
           setRemovingField(true)
         }}
+      />
+
+      <ConfirmDialog
+        open={resetting}
+        title="Återställ åkern"
+        message={`Alla ${
+          field.rows * field.cols - free
+        } ifyllda rutor på ${field.name} töms, så att kartan blir tom. Sorterna som är inlagda på åkern ligger kvar, så du kan måla om direkt.`}
+        confirmLabel="Töm alla rutor"
+        onConfirm={() => {
+          setResetting(false)
+          void resetField(field)
+        }}
+        onCancel={() => setResetting(false)}
       />
 
       <ConfirmDialog

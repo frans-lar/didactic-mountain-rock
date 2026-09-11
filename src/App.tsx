@@ -58,7 +58,7 @@ export function App() {
         <p className="remsa remsa--info">
           <span>
             <strong>Lokalt läge.</strong> Ändringar sparas bara i den här webbläsaren och delas
-            inte med de andra familjerna.
+            inte med de andra.
           </span>
         </p>
       )}
