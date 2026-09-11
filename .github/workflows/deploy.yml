@@ -2,7 +2,6 @@ name: Bygg och publicera
 
 on:
   push:
-    branches: [main]
   # Gör det möjligt att publicera om manuellt från fliken Actions.
   workflow_dispatch:
 
@@ -18,6 +17,11 @@ concurrency:
 
 jobs:
   bygg:
+    # Publicerar det som ligger på repots standardbranch, vad den än heter.
+    # Ett hårdkodat "main" hade tyst låtit bli att köra om branchen heter
+    # något annat, vilket är svårt att upptäcka: inget fel syns, det bara
+    # händer ingenting.
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

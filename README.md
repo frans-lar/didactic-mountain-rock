@@ -100,8 +100,15 @@ redan ifylld. Det är ett fält istället för två, vilket är värt en hel del
 
 **Settings → Pages → Source: GitHub Actions.**
 
-Därefter byggs och publiceras sidan automatiskt varje gång något ändras på `main`. Den hamnar på
+Därefter byggs och publiceras sidan automatiskt varje gång något ändras på repots
+**standardbranch** — vad den än heter. Den hamnar på
 `https://<ditt-användarnamn>.github.io/didactic-mountain-rock/`.
+
+> GitHub Pages kräver att repot är publikt, om du inte har GitHub Pro. Koden innehåller inga
+> hemligheter: Supabase publika nyckel ligger ändå i sidan och syns för alla som öppnar den, och
+> det är lösenordet och databasens rättigheter som skyddar datan. Vill du ändå hålla repot
+> privat fungerar Cloudflare Pages, Netlify och Vercel med privata repon på sina gratisnivåer —
+> samma bygge, samma miljövariabler.
 
 Så länge Supabase-nycklarna saknas visar sidan en gul remsa längst upp: *"Lokalt läge — ändringar
 sparas bara i den här webbläsaren."* När nycklarna är på plats försvinner remsan och sidan möter
