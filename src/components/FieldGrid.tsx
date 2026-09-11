@@ -85,12 +85,18 @@ export function FieldGrid({ field, varieties, selected, onFillRow, onSetCell }: 
     </div>
   )
 
-  return scrollable ? (
+  return (
     <>
-      {grid}
-      <p className="liten svag">← Dra i sidled för att se hela åkern →</p>
+      {/* Väderstrecken ligger utanför den scrollande ytan, så att de står
+          kvar även när rutnätet dras i sidled på en smal skärm. */}
+      <div className="vaderstreck">
+        <span className="vaderstreck__etikett vaderstreck__etikett--norr">↑ Norr</span>
+        <span className="vaderstreck__etikett vaderstreck__etikett--vaster">Väster</span>
+        {grid}
+        <span className="vaderstreck__etikett vaderstreck__etikett--oster">Öster</span>
+        <span className="vaderstreck__etikett vaderstreck__etikett--soder">Söder ↓</span>
+      </div>
+      {scrollable && <p className="liten svag">← Dra i sidled för att se hela åkern →</p>}
     </>
-  ) : (
-    grid
   )
 }

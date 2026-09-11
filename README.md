@@ -26,6 +26,9 @@ rader och rutor per rad. Så här ritar du upp den:
 3. Tryck på **Rad 1**, **Rad 2** … för att fylla en hel odlingsrad, eller på en enskild ruta om
    raden delas av två sorter.
 
+Kartan är märkt med väderstreck — **Norr** uppåt, **Söder** nedåt, **Väster** till vänster och
+**Öster** till höger — så att det går att se hur rutnätet ligger mot åkern i verkligheten.
+
 Varje ruta visar sortens begynnelsebokstav, så färgen är aldrig det enda som skiljer sorterna åt.
 Under kartan räknas antalet rutor per sort ihop. Åkrar går att byta namn på, ändra storlek på och
 ta bort — allt som tar bort något frågar först och säger vad som försvinner.
