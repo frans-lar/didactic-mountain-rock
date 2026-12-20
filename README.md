@@ -177,9 +177,14 @@ Lägg ändå inget känsligt på sidan — den är byggd för hönsscheman och p
 
 ## Byt namn eller domän
 
-Adressen bakas in vid bygget. Byter ni namn på repot eller flyttar till en egen domän, ändra
-`base` i [`vite.config.ts`](vite.config.ts) till det nya repo-namnet (`/nytt-namn/`) eller till
-`/` för en egen domän.
+Adressen räknas ut vid bygget och följer repots namn, så en omdöpning sköter sig själv — döp om
+repot på GitHub, kör workflowen, klart.
+
+Vill ni ha en egen adress som `vastergarden.se`: registrera domänen, lägg en fil som heter
+`CNAME` i mappen [`public/`](public) med domännamnet som enda innehåll, och peka domänens
+DNS mot GitHub. Bygget ser `CNAME`-filen och lägger sidan i roten i stället för under
+repo-namnet. Resten står i
+[GitHubs guide om egen domän](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site).
 
 ## För den som vill pilla i koden
 

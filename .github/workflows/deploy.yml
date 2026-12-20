@@ -36,10 +36,25 @@ jobs:
       - name: Kör testerna
         run: npm test
 
+      - name: Räkna ut sidans adress
+        id: bas
+        # Adressen följer repots namn, så en omdöpning inte gör att JS och CSS
+        # hämtas från fel ställe. Finns en CNAME-fil används en egen domän,
+        # och då ligger sidan i roten.
+        run: |
+          if [ -f public/CNAME ]; then
+            echo "base=/" >> "$GITHUB_OUTPUT"
+            echo "Egen domän: $(cat public/CNAME)"
+          else
+            echo "base=/${{ github.event.repository.name }}/" >> "$GITHUB_OUTPUT"
+            echo "Adress: /${{ github.event.repository.name }}/"
+          fi
+
       - name: Bygg sidan
         env:
           # Sätts under Settings → Secrets and variables → Actions.
           # Saknas de byggs sidan i lokalt läge istället.
+          VITE_BASE: ${{ steps.bas.outputs.base }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           # Supabase publika nyckel. Nya projekt har en publishable key;
           # äldre projekt har en anon-nyckel. Båda fungerar.
