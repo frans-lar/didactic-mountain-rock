@@ -90,8 +90,13 @@ se **samma** schema behövs en gemensam databas. Det är gratis och görs en gå
 1. Skapa ett konto på [supabase.com](https://supabase.com) och därefter ett nytt projekt
    (gratisnivån räcker väl till).
 2. Öppna **SQL Editor** i projektet, klistra in hela innehållet i [`supabase/schema.sql`](supabase/schema.sql)
-   och kör det. Det skapar tabellerna och sätter rättigheterna. Filen går att köra om utan att
-   något går sönder.
+   och kör det. Det skapar tabellerna och sätter rättigheterna: inloggade får läsa och skriva,
+   alla andra nekas redan på tabellnivå. Filen går att köra om utan att något går sönder, och
+   befintlig data rörs inte.
+
+   Supabase varnar för "destructive operations" eftersom filen innehåller orden `drop` och
+   `alter`. Det är ofarligt: de enda raderna som tar bort något ligger bakom ett villkor som
+   bara gäller databaser från en äldre version av sidan.
 3. Gå till **Settings → API Keys** i projektet och notera två saker:
    - **Project URL** (ser ut som `https://abcdefgh.supabase.co`)
    - **Publishable key** (börjar med `sb_publishable_`)

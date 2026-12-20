@@ -146,6 +146,21 @@ create policy open_access on variety_types
 create policy open_access on varieties
   for all to authenticated using (true) with check (true);
 
+-- Rättigheter på tabellnivå -----------------------------------------------
+-- Radskyddet ovan räcker inte av sig självt: Postgres kräver att rollen först
+-- har rätt att röra tabellen överhuvudtaget. Utan det nekas även den som
+-- loggat in, med "permission denied for table".
+grant select, insert, update, delete on
+  families, settings, week_overrides, fields, variety_types, varieties
+  to authenticated;
+
+-- Den som inte loggat in ska inte komma åt tabellerna alls. Vissa projekt
+-- delar ut rättigheter automatiskt till anon, så de tas bort uttryckligen —
+-- då bestämmer den här filen åtkomsten, oavsett projektets förinställningar.
+revoke all on
+  families, settings, week_overrides, fields, variety_types, varieties
+  from anon;
+
 -- Ändringar ska synas direkt hos de andra familjerna -----------------------
 -- Varje tabell läggs till för sig, så att en tabell som redan är med inte
 -- hindrar de övriga när filen körs om.
