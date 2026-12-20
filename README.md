@@ -92,14 +92,17 @@ se **samma** schema behövs en gemensam databas. Det är gratis och görs en gå
 2. Öppna **SQL Editor** i projektet, klistra in hela innehållet i [`supabase/schema.sql`](supabase/schema.sql)
    och kör det. Det skapar tabellerna och sätter rättigheterna. Filen går att köra om utan att
    något går sönder.
-3. Gå till **Project Settings → API** och notera två saker:
+3. Gå till **Settings → API Keys** i projektet och notera två saker:
    - **Project URL** (ser ut som `https://abcdefgh.supabase.co`)
-   - **anon public**-nyckeln (en lång textsträng)
+   - **Publishable key** (börjar med `sb_publishable_`)
 
-> Har du satt upp databasen tidigare? Kör `supabase/schema.sql` igen. Den ersätter de gamla
-> rättigheterna så att bara inloggade kommer åt datan, lägger till kolumnen för åkrarnas
-> vridning, och flyttar upp sorterna i den gemensamma sortlistan. Samma sort på två åkrar blir
-> en post i listan, och planteringarnas datum, anteckningar och rutor följer med oförändrade.
+> Supabase har bytt namn på den publika nyckeln. Den heter numera *publishable key* och är en
+> kort sträng; den gamla *anon*-nyckeln var ett långt JWT som börjar med `eyJ` och fasas ut av
+> Supabase under 2027. Sidan tar emot båda, men använd den nya i ett nytt projekt.
+>
+> Nyckeln är avsedd att ligga öppet i sidans kod. Det som skyddar er data är inloggningen och
+> rättigheterna som `schema.sql` sätter: utan inloggning får nyckeln rollen `anon`, som inte
+> kommer åt någonting.
 
 ### 2. Skapa gårdens konto
 
@@ -126,7 +129,7 @@ Lägg till två stycken:
 | Namn | Värde |
 | --- | --- |
 | `VITE_SUPABASE_URL` | Project URL från steget ovan |
-| `VITE_SUPABASE_ANON_KEY` | anon public-nyckeln |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_…`) |
 | `VITE_LOGIN_EMAIL` | *(valfri)* e-posten till gårdens konto |
 
 Sätter du `VITE_LOGIN_EMAIL` behöver de som loggar in bara skriva lösenordet — adressen är då

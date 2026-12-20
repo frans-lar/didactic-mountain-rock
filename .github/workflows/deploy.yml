@@ -41,6 +41,9 @@ jobs:
           # Sätts under Settings → Secrets and variables → Actions.
           # Saknas de byggs sidan i lokalt läge istället.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          # Supabase publika nyckel. Nya projekt har en publishable key;
+          # äldre projekt har en anon-nyckel. Båda fungerar.
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           # Valfri: sätts den behöver användarna bara skriva lösenordet.
           VITE_LOGIN_EMAIL: ${{ secrets.VITE_LOGIN_EMAIL }}

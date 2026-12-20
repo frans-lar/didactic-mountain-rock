@@ -13,7 +13,12 @@ export function getSupabaseClient(): SupabaseClient | null {
   if (cached !== undefined) return cached
 
   const url = import.meta.env.VITE_SUPABASE_URL?.trim()
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
+  // Supabase bytte namn på den publika nyckeln: publishable key (sb_publishable_…)
+  // ersätter den gamla anon-nyckeln, som fasas ut. Båda fungerar likadant och
+  // skickas in på samma plats, så vi tar emot vilken som — den nya först.
+  const key =
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
   if (!url || !key) {
     cached = null
     return cached
