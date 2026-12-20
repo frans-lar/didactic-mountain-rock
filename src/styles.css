@@ -367,6 +367,38 @@ p {
   flex: 1 1 12rem;
 }
 
+/* Fält som bara finns för webbläsarens lösenordshantering, inte för ögat.
+   Döljs inte med display:none — då struntar många lösenordshanterare i det. */
+.dold-for-ogat {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Kryssruta med text bredvid, stor nog att träffa utan att sikta. */
+.kryssruta {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: var(--traff);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.kryssruta input[type='checkbox'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--gron);
+  cursor: pointer;
+  flex: none;
+}
+
 /* ── Remsor ─────────────────────────────────────────────────────────── */
 
 .remsa {

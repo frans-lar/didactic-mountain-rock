@@ -12,6 +12,7 @@ export function LoginView() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [visaLosenord, setVisaLosenord] = useState(false)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -43,7 +44,7 @@ export function LoginView() {
           <h2>Logga in</h2>
           <p className="svag" style={{ marginTop: '0.5rem' }}>
             {sharedEmail
-              ? 'Skriv gårdens lösenord för att komma in.'
+              ? 'Skriv lösenordet för att komma in.'
               : 'Skriv e-postadressen och lösenordet till gårdens konto.'}
           </p>
 
@@ -54,9 +55,19 @@ export function LoginView() {
           )}
 
           {sharedEmail ? (
-            <p className="liten svag" style={{ marginTop: '1.25rem' }}>
-              Loggar in som <strong>{sharedEmail}</strong>
-            </p>
+            // Kontots adress nämns inte alls. Den som ska in skriver ett
+            // lösenord och inget annat — fältet finns bara för att
+            // webbläsaren ska kunna erbjuda sig att spara lösenordet.
+            <input
+              type="text"
+              name="username"
+              autoComplete="username"
+              value={sharedEmail}
+              readOnly
+              tabIndex={-1}
+              aria-hidden="true"
+              className="dold-for-ogat"
+            />
           ) : (
             <div className="falt" style={{ marginTop: '1.25rem' }}>
               <label htmlFor="login-epost">E-post</label>
@@ -71,11 +82,11 @@ export function LoginView() {
             </div>
           )}
 
-          <div className="falt" style={{ marginTop: '1rem' }}>
+          <div className="falt" style={{ marginTop: '1.25rem' }}>
             <label htmlFor="login-losenord">Lösenord</label>
             <input
               id="login-losenord"
-              type="password"
+              type={visaLosenord ? 'text' : 'password'}
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -84,6 +95,17 @@ export function LoginView() {
               required
             />
           </div>
+
+          {/* Att kunna se vad man skrivit sparar många misslyckade försök för
+              den som inte skriver blint på tangentbordet. */}
+          <label className="kryssruta" style={{ marginTop: '0.85rem' }}>
+            <input
+              type="checkbox"
+              checked={visaLosenord}
+              onChange={(event) => setVisaLosenord(event.target.checked)}
+            />
+            Visa lösenordet
+          </label>
 
           <button
             type="submit"
@@ -96,7 +118,7 @@ export function LoginView() {
         </form>
 
         <p className="liten svag" style={{ marginTop: '1.25rem', textAlign: 'center' }}>
-          Lösenordet delas mellan alla som ska in på sidan. Har du tappat bort det kan den som satte
+          Alla som ska in på sidan använder samma lösenord. Har du tappat bort det kan den som satte
           upp sidan byta det i Supabase.
         </p>
       </main>

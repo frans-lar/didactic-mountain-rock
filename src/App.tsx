@@ -18,7 +18,7 @@ const tabs: { id: Tab; label: string }[] = [
 export function App() {
   const [tab, setTab] = useState<Tab>('hem')
   const { status, storeKind, error, dismissError } = useStore()
-  const { mode, email, signOut } = useAuth()
+  const { mode, email, sharedEmail, signOut } = useAuth()
 
   return (
     <div className="skal">
@@ -31,7 +31,10 @@ export function App() {
             </div>
             {mode === 'supabase' && (
               <div className="toppbalk__konto">
-                {email && <span className="toppbalk__epost">{email}</span>}
+                {/* Delar alla på ett konto säger adressen ingenting nyttigt —
+                    den påminner bara om en e-post som ingen behöver tänka på.
+                    Den visas bara när var och en loggar in som sig själv. */}
+                {email && !sharedEmail && <span className="toppbalk__epost">{email}</span>}
                 <button type="button" className="knapp knapp--liten" onClick={() => void signOut()}>
                   Logga ut
                 </button>
