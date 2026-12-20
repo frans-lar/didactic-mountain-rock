@@ -160,6 +160,24 @@ sparas bara i den här webbläsaren."* När nycklarna är på plats försvinner 
 besökaren med inloggningsrutan istället. Alla som loggar in med gårdens lösenord ser då samma
 data, och ändringar syns direkt hos de andra som har sidan öppen.
 
+## Sidan somnar inte
+
+Supabase pausar projekt på gratisnivån som visar låg aktivitet under en vecka. För en sida som
+kanske bara öppnas när något ska ändras räcker inte besöken, och då skulle sidan sluta fungera
+tills någon väckte projektet igen.
+
+Därför finns [`vaken.yml`](.github/workflows/vaken.yml): ett jobb hos GitHub som varje dag läser
+en rad ur tabellen `heartbeat`. Det räknas som aktivitet, och Supabase anger själva API-anrop som
+ett giltigt sätt att hålla ett projekt vaket. Tabellen innehåller bara en tidsstämpel och är det
+enda som går att läsa utan inloggning — allt annat är fortfarande låst.
+
+Jobbet skriver också en datumrad till `.github/senast-vaken.txt` var tjugonde dag. Det beror på
+att GitHub stänger av schemalagda workflows i ett publikt repo när inget hänt på 60 dagar, och
+en liten commit nollställer den klockan. Utan den hade bevakningen dött tyst efter två månader.
+
+Skulle projektet ändå pausas får du ett varningsmejl ungefär en vecka i förväg, och ett pausat
+projekt väcks med en knapp i Supabase i upp till ett år. Ingen data går förlorad.
+
 ## Om säkerheten
 
 Sidan kräver inloggning, och skyddet sitter i databasen — inte bara i webbsidan. Rättigheterna

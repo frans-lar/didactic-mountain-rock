@@ -146,6 +146,26 @@ create policy open_access on variety_types
 create policy open_access on varieties
   for all to authenticated using (true) with check (true);
 
+-- Pulsslag -----------------------------------------------------------------
+-- Supabase pausar gratisprojekt som ligger stilla en vecka. Ett schemalagt
+-- jobb hos GitHub läser den här raden varje dag, vilket räknas som aktivitet.
+-- Tabellen innehåller bara en tidsstämpel, så den är ofarlig att läsa utan
+-- inloggning — och just det måste den vara, eftersom jobbet inte loggar in.
+create table if not exists heartbeat (
+  id     smallint primary key default 1,
+  senast timestamptz not null default now(),
+  constraint heartbeat_en_enda_rad check (id = 1)
+);
+
+insert into heartbeat (id) values (1) on conflict (id) do nothing;
+
+alter table heartbeat enable row level security;
+
+drop policy if exists las_fritt on heartbeat;
+create policy las_fritt on heartbeat for select to anon, authenticated using (true);
+
+grant select on heartbeat to anon, authenticated;
+
 -- Rättigheter på tabellnivå -----------------------------------------------
 -- Radskyddet ovan räcker inte av sig självt: Postgres kräver att rollen först
 -- har rätt att röra tabellen överhuvudtaget. Utan det nekas även den som

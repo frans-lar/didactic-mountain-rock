@@ -2,6 +2,9 @@ name: Bygg och publicera
 
 on:
   push:
+    # Tidsstämpeln som håller bevakningen vid liv ska inte bygga om sidan.
+    paths-ignore:
+      - '.github/senast-vaken.txt'
   # Gör det möjligt att publicera om manuellt från fliken Actions.
   workflow_dispatch:
 
