@@ -29,6 +29,24 @@ Bilden visas som en banderoll med bestämd höjd, så att veckans ansvariga allt
 behöver skrolla. Är den bredare än banderollen beskärs den uppifrån och ner, med mitten kvar.
 Saknas filen visas ingen bild alls och sidan ser hel ut ändå.
 
+### Bilder och hälsningar vid högtid
+
+Under en högtid byter startsidan bild och visar en hälsning. Perioderna står i
+[`src/lib/holidays.ts`](src/lib/holidays.ts):
+
+| Högtid | Period | Bildfil | Hälsning |
+| --- | --- | --- | --- |
+| Lucia | 10–14 december | `public/lucia.jpg` | Glad Lucia! |
+| Jul | 15 december–6 januari | `public/jul.jpg` | God jul! |
+| Midsommar | 19–27 juni | `public/midsommar.jpg` | Glad midsommar! |
+
+Filnamnet är högtidens `id`. Saknas bilden visas den vanliga gårdsbilden, men hälsningen kommer
+ändå — "God jul!" över den vanliga ladugården är fortfarande en hälsning.
+
+Fler högtider läggs till genom en rad i listan. Påsk saknas med flit: den flyttar sig mellan slutet
+av mars och slutet av april och kräver en egen uträkning, inte ett fast datum.
+
+
 **Hönsschema** listar veckorna framåt. Turordningen räknas ut automatiskt: familjerna får varsin
 vecka i tur och ordning, om och om igen. En enskild vecka kan ändras genom att trycka på
 familjens namn — den veckan märks då som *ändrad* och resten av schemat påverkas inte. Det går

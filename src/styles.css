@@ -462,6 +462,19 @@ p {
   object-fit: cover;
 }
 
+/* Hälsningen vid högtid. Egen rad under bilden i stället för text ovanpå —
+   en remsa går alltid att läsa, hur bilden än ser ut. */
+.gardsbild__halsning {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.85rem 1rem;
+  color: #fff;
+  background: var(--gron);
+  line-height: 1.3;
+}
+
 /* ── Denna vecka ────────────────────────────────────────────────────── */
 
 .nu {
