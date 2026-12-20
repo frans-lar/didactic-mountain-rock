@@ -195,13 +195,12 @@ Lägg ändå inget känsligt på sidan — den är byggd för hönsscheman och p
 
 ## Byt namn eller domän
 
-Adressen räknas ut vid bygget och följer repots namn, så en omdöpning sköter sig själv — döp om
-repot på GitHub, kör workflowen, klart.
+Sidan använder relativa sökvägar, så den fungerar var den än ligger: både under repo-namnet hos
+github.io och i roten på en egen domän. Att döpa om repot eller byta domän kräver därför ingen
+ändring i koden, och sidan är aldrig trasig under bytet.
 
-Vill ni ha en egen adress som `vastergarden.se`: registrera domänen, lägg en fil som heter
-`CNAME` i mappen [`public/`](public) med domännamnet som enda innehåll, och peka domänens
-DNS mot GitHub. Bygget ser `CNAME`-filen och lägger sidan i roten i stället för under
-repo-namnet. Resten står i
+Domänen står i [`public/CNAME`](public/CNAME) och måste också fyllas i under **Settings → Pages**
+på GitHub. Byter ni domän ändras båda. Resten står i
 [GitHubs guide om egen domän](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site).
 
 ## För den som vill pilla i koden
