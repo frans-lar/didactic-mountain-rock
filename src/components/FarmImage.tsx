@@ -8,11 +8,14 @@ const ALT_TEXTS: Record<string, string> = {
   jul: 'Västergårdens röda ladugård i snö, med ljusslinga längs taket, julkrans och en liten gran. Höns går i snön framför, och två hästar tittar ut genom den öppna stalldörren.',
   lucia:
     'Luciatåg på Västergården. En tupp med ljuskrona går först i snön, följd av fyra höns i vita särkar med röda band och tända ljus. Bakom dem syns den röda ladugården och två hästar.',
+  midsommar:
+    'Midsommar på Västergården. En tupp i solglasögon och fyra höns, alla med blomsterkransar, dansar runt midsommarstången framför den röda ladugården. Två hästar med kransar tittar ut genom stalldörren, och på en skylt står det Glad Midsommar!',
 }
 
 /** Var beskärningen ska ligga på breda skärmar, för bilder där mitten inte är viktigast. */
 const POSITIONS: Record<string, string> = {
   lucia: '50% 85%', // annars tappar luciatåget fötterna
+  midsommar: '50% 88%', // de dansande hönsen, från krans till fot
 }
 
 const stem = (file: string) => file.split('.')[0]
