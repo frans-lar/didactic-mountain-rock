@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import { holidayFor, imageCandidates } from '../lib/holidays'
 
+/** Vad varje bild föreställer, för den som får sidan uppläst. Nyckeln är filnamnets stam. */
+const ALT_TEXTS: Record<string, string> = {
+  vastergarden:
+    'Västergårdens röda ladugård. Höns picker på grusplanen framför, och två hästar tittar ut genom den öppna stalldörren.',
+  jul: 'Västergårdens röda ladugård i snö, med ljusslinga längs taket, julkrans och en liten gran. Höns går i snön framför, och två hästar tittar ut genom den öppna stalldörren.',
+}
+
+const altText = (file: string) => ALT_TEXTS[file.split('.')[0]] ?? 'Västergården'
+
 /**
  * Bilden av gården högst upp på startsidan, med hälsning när det är högtid.
  *
@@ -34,7 +43,7 @@ export function FarmImage() {
           // BASE_URL behövs eftersom sidan kan ligga både under repo-namnet
           // och i roten på en egen domän.
           src={`${import.meta.env.BASE_URL}${candidates[attempt]}`}
-          alt="Västergårdens röda ladugård. Höns picker på grusplanen framför, och två hästar tittar ut genom den öppna stalldörren."
+          alt={altText(candidates[attempt])}
           onError={() => setAttempt((n) => n + 1)}
           decoding="async"
         />
