@@ -50,14 +50,16 @@ describe('holidayFor', () => {
     expect(holidayFor(den(5, 3), egna)).toBeNull()
   })
 
-  it('varje dag på året ger högst en högtid, och ingen krasch', () => {
+  it('bara lucia och jul överlappar, och ingen dag kraschar', () => {
     for (let m = 1; m <= 12; m += 1) {
       for (let d = 1; d <= 31; d += 1) {
         const datum = den(m, d)
         if (datum.getMonth() + 1 !== m) continue // hoppa över 31 februari och liknande
         const träffar = holidaysIn(2026).filter((h) => holidayFor(datum, [h]) !== null)
-        expect(träffar.length, `${m}/${d} matchade ${träffar.map((t) => t.id).join(', ')}`)
-          .toBeLessThanOrEqual(1)
+        const ids = träffar.map((t) => t.id)
+        const underLucia = m === 12 && d >= 10 && d <= 14
+        if (underLucia) expect(ids).toEqual(['lucia', 'jul'])
+        else expect(ids.length, `${m}/${d} matchade ${ids.join(', ')}`).toBeLessThanOrEqual(1)
       }
     }
   })
@@ -99,6 +101,19 @@ describe('greetingFor', () => {
 describe('imageCandidates', () => {
   it('provar högtidens bild först, sedan den vanliga', () => {
     expect(imageCandidates(den(12, 24))).toEqual([
+      'jul.jpg', 'jul.png', 'jul.webp',
+      'vastergarden.jpg', 'vastergarden.png', 'vastergarden.webp',
+    ])
+  })
+
+  it('visar julbilden från 1 december, men inte i november', () => {
+    expect(imageCandidates(den(12, 1))[0]).toBe('jul.jpg')
+    expect(imageCandidates(den(11, 30))[0]).toBe('vastergarden.jpg')
+  })
+
+  it('faller tillbaka på julbilden under lucia', () => {
+    expect(imageCandidates(den(12, 13))).toEqual([
+      'lucia.jpg', 'lucia.png', 'lucia.webp',
       'jul.jpg', 'jul.png', 'jul.webp',
       'vastergarden.jpg', 'vastergarden.png', 'vastergarden.webp',
     ])

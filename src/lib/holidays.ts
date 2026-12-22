@@ -17,11 +17,13 @@ export interface Holiday {
  * Perioderna är tilltagna så att hälsningen hinner synas — en högtid som bara
  * gäller sin egen dag hade de flesta missat.
  *
+ * Lucia ligger mitt i julen och står därför före den: första träffen vinner.
+ *
  * Påsken flyttar sig från år till år och räknas ut i `holidaysIn`.
  */
 export const HOLIDAYS: Holiday[] = [
   { id: 'lucia', greeting: 'Glad Lucia!', from: [12, 10], to: [12, 14] },
-  { id: 'jul', greeting: 'God jul!', from: [12, 15], to: [1, 6] },
+  { id: 'jul', greeting: 'God jul!', from: [12, 1], to: [1, 6] },
   { id: 'midsommar', greeting: 'Glad midsommar!', from: [6, 19], to: [6, 27] },
 ]
 
@@ -57,24 +59,27 @@ export function holidaysIn(year: number): Holiday[] {
 const key = (month: number, day: number) => month * 100 + day
 
 /**
- * Högtiden som gäller för datumet, eller null för en helt vanlig dag.
+ * Alla högtider som pågår på datumet, den viktigaste först.
  *
  * Perioder som sträcker sig över ett årsskifte hanteras genom att jämförelsen
- * vänds: 15 december–6 januari är "från och med 1215 eller till och med 0106".
+ * vänds: 1 december–6 januari är "från och med 1201 eller till och med 0106".
  */
+function holidaysOn(date: Date, holidays: Holiday[]): Holiday[] {
+  const today = key(date.getMonth() + 1, date.getDate())
+
+  return holidays.filter((holiday) => {
+    const from = key(holiday.from[0], holiday.from[1])
+    const to = key(holiday.to[0], holiday.to[1])
+    return from <= to ? today >= from && today <= to : today >= from || today <= to
+  })
+}
+
+/** Högtiden som gäller för datumet, eller null för en helt vanlig dag. */
 export function holidayFor(
   date: Date,
   holidays: Holiday[] = holidaysIn(date.getFullYear()),
 ): Holiday | null {
-  const today = key(date.getMonth() + 1, date.getDate())
-
-  return (
-    holidays.find((holiday) => {
-      const from = key(holiday.from[0], holiday.from[1])
-      const to = key(holiday.to[0], holiday.to[1])
-      return from <= to ? today >= from && today <= to : today >= from || today <= to
-    }) ?? null
-  )
+  return holidaysOn(date, holidays)[0] ?? null
 }
 
 /** Hälsningen på inloggningssidan: högtidens om det är en, annars årstidens. */
@@ -89,12 +94,16 @@ export function greetingFor(date: Date): string {
   return 'Trevlig vinter!'
 }
 
-/** Filnamnen att prova, i tur och ordning, för dagens datum. */
+/**
+ * Filnamnen att prova, i tur och ordning, för dagens datum.
+ *
+ * Saknas luciabilden visas julbilden, eftersom julen pågår samtidigt — inte
+ * den vanliga gårdsbilden mitt i december.
+ */
 export function imageCandidates(
   date: Date,
   holidays: Holiday[] = holidaysIn(date.getFullYear()),
 ): string[] {
-  const holiday = holidayFor(date, holidays)
-  const stems = holiday ? [holiday.id, 'vastergarden'] : ['vastergarden']
+  const stems = [...holidaysOn(date, holidays).map((holiday) => holiday.id), 'vastergarden']
   return stems.flatMap((stem) => ['jpg', 'png', 'webp'].map((ext) => `${stem}.${ext}`))
 }

@@ -37,12 +37,13 @@ Under en högtid byter startsidan bild och visar en hälsning. Perioderna står 
 | Högtid | Period | Bildfil | Hälsning |
 | --- | --- | --- | --- |
 | Lucia | 10–14 december | `public/lucia.jpg` | Glad Lucia! |
-| Jul | 15 december–6 januari | `public/jul.jpg` | God jul! |
+| Jul | 1 december–6 januari, utom under Lucia | `public/jul.jpg` | God jul! |
 | Påsk | palmsöndagen–annandagen | `public/pask.jpg` | Glad påsk! |
 | Midsommar | 19–27 juni | `public/midsommar.jpg` | Glad midsommar! |
 
 Filnamnet är högtidens `id`. Saknas bilden visas den vanliga gårdsbilden, men hälsningen kommer
-ändå — "God jul!" över den vanliga ladugården är fortfarande en hälsning.
+ändå — "God jul!" över den vanliga ladugården är fortfarande en hälsning. Under Lucia
+visas julbilden om luciabilden saknas.
 
 Inloggningssidan visar samma hälsning, och årstidens ("Trevlig sommar!") när det inte är högtid.
 
