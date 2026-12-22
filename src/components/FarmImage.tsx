@@ -6,9 +6,18 @@ const ALT_TEXTS: Record<string, string> = {
   vastergarden:
     'Västergårdens röda ladugård. Höns picker på grusplanen framför, och två hästar tittar ut genom den öppna stalldörren.',
   jul: 'Västergårdens röda ladugård i snö, med ljusslinga längs taket, julkrans och en liten gran. Höns går i snön framför, och två hästar tittar ut genom den öppna stalldörren.',
+  lucia:
+    'Luciatåg på Västergården. En tupp med ljuskrona går först i snön, följd av fyra höns i vita särkar med röda band och tända ljus. Bakom dem syns den röda ladugården och två hästar.',
 }
 
-const altText = (file: string) => ALT_TEXTS[file.split('.')[0]] ?? 'Västergården'
+/** Var beskärningen ska ligga på breda skärmar, för bilder där mitten inte är viktigast. */
+const POSITIONS: Record<string, string> = {
+  lucia: '50% 85%', // annars tappar luciatåget fötterna
+}
+
+const stem = (file: string) => file.split('.')[0]
+
+const altText = (file: string) => ALT_TEXTS[stem(file)] ?? 'Västergården'
 
 /**
  * Bilden av gården högst upp på startsidan, med hälsning när det är högtid.
@@ -44,6 +53,7 @@ export function FarmImage() {
           // och i roten på en egen domän.
           src={`${import.meta.env.BASE_URL}${candidates[attempt]}`}
           alt={altText(candidates[attempt])}
+          style={{ objectPosition: POSITIONS[stem(candidates[attempt])] }}
           onError={() => setAttempt((n) => n + 1)}
           decoding="async"
         />

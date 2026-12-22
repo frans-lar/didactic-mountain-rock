@@ -22,9 +22,10 @@ describe('holidayFor', () => {
   })
 
   it('tar lucia före jul, eftersom lucia står först', () => {
-    expect(namn(den(12, 13))).toBe('lucia')
-    expect(namn(den(12, 14))).toBe('lucia')
-    expect(namn(den(12, 15))).toBe('jul')
+    expect(namn(den(12, 10))).toBe('jul')
+    expect(namn(den(12, 11))).toBe('lucia')
+    expect(namn(den(12, 15))).toBe('lucia')
+    expect(namn(den(12, 16))).toBe('jul')
   })
 
   it('känner igen midsommar', () => {
@@ -57,7 +58,7 @@ describe('holidayFor', () => {
         if (datum.getMonth() + 1 !== m) continue // hoppa över 31 februari och liknande
         const träffar = holidaysIn(2026).filter((h) => holidayFor(datum, [h]) !== null)
         const ids = träffar.map((t) => t.id)
-        const underLucia = m === 12 && d >= 10 && d <= 14
+        const underLucia = m === 12 && d >= 11 && d <= 15
         if (underLucia) expect(ids).toEqual(['lucia', 'jul'])
         else expect(ids.length, `${m}/${d} matchade ${ids.join(', ')}`).toBeLessThanOrEqual(1)
       }

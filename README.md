@@ -36,7 +36,7 @@ Under en högtid byter startsidan bild och visar en hälsning. Perioderna står 
 
 | Högtid | Period | Bildfil | Hälsning |
 | --- | --- | --- | --- |
-| Lucia | 10–14 december | `public/lucia.jpg` | Glad Lucia! |
+| Lucia | 11–15 december | `public/lucia.jpg` | Glad Lucia! |
 | Jul | 1 december–6 januari, utom under Lucia | `public/jul.jpg` | God jul! |
 | Påsk | palmsöndagen–annandagen | `public/pask.jpg` | Glad påsk! |
 | Midsommar | 19–27 juni | `public/midsommar.jpg` | Glad midsommar! |

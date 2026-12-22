@@ -22,7 +22,7 @@ export interface Holiday {
  * Påsken flyttar sig från år till år och räknas ut i `holidaysIn`.
  */
 export const HOLIDAYS: Holiday[] = [
-  { id: 'lucia', greeting: 'Glad Lucia!', from: [12, 10], to: [12, 14] },
+  { id: 'lucia', greeting: 'Glad Lucia!', from: [12, 11], to: [12, 15] },
   { id: 'jul', greeting: 'God jul!', from: [12, 1], to: [1, 6] },
   { id: 'midsommar', greeting: 'Glad midsommar!', from: [6, 19], to: [6, 27] },
 ]
