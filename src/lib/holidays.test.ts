@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOLIDAYS, holidayFor, imageCandidates } from './holidays'
+import { easterSunday, greetingFor, holidayFor, holidaysIn, imageCandidates } from './holidays'
 
 const den = (month: number, day: number, year = 2026) => new Date(year, month - 1, day)
 const namn = (d: Date) => holidayFor(d)?.id ?? null
@@ -55,11 +55,44 @@ describe('holidayFor', () => {
       for (let d = 1; d <= 31; d += 1) {
         const datum = den(m, d)
         if (datum.getMonth() + 1 !== m) continue // hoppa över 31 februari och liknande
-        const träffar = HOLIDAYS.filter((h) => holidayFor(datum, [h]) !== null)
+        const träffar = holidaysIn(2026).filter((h) => holidayFor(datum, [h]) !== null)
         expect(träffar.length, `${m}/${d} matchade ${träffar.map((t) => t.id).join(', ')}`)
           .toBeLessThanOrEqual(1)
       }
     }
+  })
+})
+
+describe('påsk', () => {
+  it('räknar ut rätt påskdag', () => {
+    const kända: [number, number, number][] = [
+      [2024, 3, 31], [2025, 4, 20], [2026, 4, 5], [2027, 3, 28], [2028, 4, 16], [2038, 4, 25],
+    ]
+    for (const [year, month, day] of kända) {
+      expect(easterSunday(year)).toEqual(new Date(year, month - 1, day))
+    }
+  })
+
+  it('gäller från palmsöndagen till annandagen, även över ett månadsskifte', () => {
+    expect(namn(den(3, 28))).toBeNull()
+    expect(namn(den(3, 29))).toBe('pask')
+    expect(namn(den(4, 6))).toBe('pask')
+    expect(namn(den(4, 7))).toBeNull()
+  })
+})
+
+describe('greetingFor', () => {
+  it('låter högtiden gå före årstiden', () => {
+    expect(greetingFor(den(12, 22))).toBe('God jul!')
+    expect(greetingFor(den(4, 5))).toBe('Glad påsk!')
+    expect(greetingFor(den(6, 20))).toBe('Glad midsommar!')
+  })
+
+  it('följer årstiden däremellan', () => {
+    expect(greetingFor(den(2, 10))).toBe('Trevlig vinter!')
+    expect(greetingFor(den(5, 10))).toBe('Trevlig vår!')
+    expect(greetingFor(den(7, 10))).toBe('Trevlig sommar!')
+    expect(greetingFor(den(10, 10))).toBe('Trevlig höst!')
   })
 })
 

@@ -1,6 +1,6 @@
 # Västergården
 
-Hemsida för Västergården i Stockholms skärgård: ett **hönsschema** som tre familjer turas om
+Hemsida för Västergården på Ornö: ett **hönsschema** som tre familjer turas om
 att sköta, och en **karta över potatisåkrarna** som visar vilken sort som står var.
 
 Sidan är byggd för att vara lätt att använda — stor text, stora knappar och tre tydliga flikar.
@@ -38,13 +38,15 @@ Under en högtid byter startsidan bild och visar en hälsning. Perioderna står 
 | --- | --- | --- | --- |
 | Lucia | 10–14 december | `public/lucia.jpg` | Glad Lucia! |
 | Jul | 15 december–6 januari | `public/jul.jpg` | God jul! |
+| Påsk | palmsöndagen–annandagen | `public/pask.jpg` | Glad påsk! |
 | Midsommar | 19–27 juni | `public/midsommar.jpg` | Glad midsommar! |
 
 Filnamnet är högtidens `id`. Saknas bilden visas den vanliga gårdsbilden, men hälsningen kommer
 ändå — "God jul!" över den vanliga ladugården är fortfarande en hälsning.
 
-Fler högtider läggs till genom en rad i listan. Påsk saknas med flit: den flyttar sig mellan slutet
-av mars och slutet av april och kräver en egen uträkning, inte ett fast datum.
+Inloggningssidan visar samma hälsning, och årstidens ("Trevlig sommar!") när det inte är högtid.
+
+Påsken räknas ut för varje år. Fler högtider med fast datum läggs till genom en rad i listan.
 
 
 **Hönsschema** listar veckorna framåt. Turordningen räknas ut automatiskt: familjerna får varsin

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthProvider'
+import { greetingFor } from '../lib/holidays'
 
 /**
  * Inloggningsrutan. Är gårdens e-post inbakad vid bygget visas bara ett
@@ -13,6 +14,7 @@ export function LoginView() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [visaLosenord, setVisaLosenord] = useState(false)
+  const [greeting] = useState(() => greetingFor(new Date()))
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -40,6 +42,8 @@ export function LoginView() {
       </header>
 
       <main className="innehall innehall--smal">
+        <p className="halsning">{greeting}</p>
+
         <form className="kort" onSubmit={submit}>
           <h2>Logga in</h2>
           <p className="svag" style={{ marginTop: '0.5rem' }}>
@@ -116,14 +120,9 @@ export function LoginView() {
             {busy ? 'Loggar in…' : 'Logga in'}
           </button>
         </form>
-
-        <p className="liten svag" style={{ marginTop: '1.25rem', textAlign: 'center' }}>
-          Alla som ska in på sidan använder samma lösenord. Har du tappat bort det kan den som satte
-          upp sidan byta det i Supabase.
-        </p>
       </main>
 
-      <footer className="sidfot">Västergården i Stockholms skärgård</footer>
+      <footer className="sidfot">Västergården på Ornö</footer>
     </div>
   )
 }

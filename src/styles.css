@@ -462,6 +462,16 @@ p {
   object-fit: cover;
 }
 
+/* Hälsningen ovanför inloggningsrutan: högtid eller årstid. */
+.halsning {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--gron);
+  margin-bottom: 1.25rem;
+}
+
 /* Hälsningen vid högtid. Egen rad under bilden i stället för text ovanpå —
    en remsa går alltid att läsa, hur bilden än ser ut. */
 .gardsbild__halsning {

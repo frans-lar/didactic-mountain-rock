@@ -88,7 +88,7 @@ export function App() {
         )}
       </main>
 
-      <footer className="sidfot">Västergården i Stockholms skärgård</footer>
+      <footer className="sidfot">Västergården på Ornö</footer>
     </div>
   )
 }
